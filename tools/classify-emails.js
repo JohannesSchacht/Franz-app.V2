@@ -20,7 +20,8 @@ const EMAILS_FILE    = 'public/data/all-emails.json';
 const HIERARCHY_FILE = 'public/data/topic-hierarchy.json';
 const OUTPUT_FILE    = 'public/data/topics.json';
 
-const CONCURRENCY    = 5;
+const CONCURRENCY    = 2;
+const BATCH_DELAY_MS = 2000; // Pause zwischen Batches (Rate Limit: 50k Tokens/min)
 const MODEL          = 'claude-haiku-4-5';
 
 // --- CLI-Parameter parsen ---
@@ -50,7 +51,9 @@ try {
   // Noch keine topics.json vorhanden
 }
 
-const existingMap = new Map(existingTopics.map(t => [t.fileId, t]));
+const existingMap = new Map(
+  existingTopics.filter(t => t.messageId !== undefined).map(t => [t.messageId, t])
+);
 
 // --- Topic-Hierarchie als Prompt-Text aufbereiten ---
 
@@ -127,7 +130,7 @@ async function processBatch(batch) {
     batch.map(async email => {
       try {
         const result = await classifyEmail(email);
-        return { fileId: email.fileId, ...result };
+        return { messageId: email.messageId, ...result };
       } catch (err) {
         console.error(`  Fehler bei fileId ${email.fileId}: ${err.message}`);
         return null;
@@ -137,11 +140,11 @@ async function processBatch(batch) {
 }
 
 function saveTopics() {
-  const sorted = [...existingMap.values()].sort((a, b) =>
-    a.fileId.localeCompare(b.fileId, undefined, { numeric: true })
-  );
+  const sorted = [...existingMap.values()].sort((a, b) => a.messageId - b.messageId);
   writeFileSync(OUTPUT_FILE, JSON.stringify(sorted, null, 2), 'utf-8');
 }
+
+const emailsById = new Map(emails.map(e => [e.messageId, e]));
 
 // --- Main ---
 
@@ -149,7 +152,7 @@ async function main() {
   const toClassify = emails.filter(e => {
     const id = e.messageId;
     if (id < fromId || id > toId) return false;
-    if (!force && existingMap.has(e.fileId)) return false;
+    if (!force && existingMap.has(e.messageId)) return false;
     return true;
   });
 
@@ -167,13 +170,20 @@ async function main() {
 
     for (const result of results) {
       if (result) {
-        existingMap.set(result.fileId, result);
+        existingMap.set(result.messageId, result);
         done++;
-        console.log(`  [${done}/${toClassify.length}] fileId ${result.fileId} → [${result.mainTopicIds.join(', ')}] / [${result.subTopicIds.join(', ')}]`);
+        const email = emailsById.get(result.messageId);
+        const date = email?.date?.slice(0, 10) ?? '?';
+        const subj = email?.subject ?? '(kein Betreff)';
+        console.log(`  [${done}/${toClassify.length}] #${result.messageId} ${date} "${subj}"`);
+        console.log(`    → [${result.mainTopicIds.join(', ')}] / [${result.subTopicIds.join(', ')}]`);
       }
     }
 
     saveTopics();
+    if (i + CONCURRENCY < toClassify.length) {
+      await new Promise(r => setTimeout(r, BATCH_DELAY_MS));
+    }
   }
 
   console.log(`\nFertig. ${done} E-Mails klassifiziert. Gespeichert: ${OUTPUT_FILE}`);
