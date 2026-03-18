@@ -40,7 +40,16 @@ Die Anwendung soll es erlauben, die E-Mails zu lesen und zu analysieren.
 
 Ein Dashboard fasst die wichtigsten Informationen zusammen (z. B. Anzahl E-Mails, Zeitverlauf, häufige Themen).
 
-### 2.4 Einstellungen
+### 2.4 Benutzer-Annotationen
+
+Der Benutzer kann die Daten um eigene Inhalte ergänzen:
+
+- **Topics ergänzen:** Zu jeder E-Mail können manuell zusätzliche Topics hinzugefügt oder bestehende korrigiert werden
+- **Kommentare:** Zu jeder E-Mail kann ein persönlicher Kommentar hinterlegt werden
+
+Diese Annotationen werden separat in `public/data/user-annotations.json` gespeichert und nicht durch die Vorberechnungs-Tools überschrieben.
+
+### 2.5 Einstellungen
 
 Settings erlauben es, die Oberfläche in bestimmten Bereichen anzupassen, inkl. gespeicherter Layout-Präferenzen.
 
@@ -49,8 +58,23 @@ Settings erlauben es, die Oberfläche in bestimmten Bereichen anzupassen, inkl. 
 ## 3. Datenbasis
 
 - Die E-Mails liegen als JSON-Dateien vor, die aus einer Outlook-Export-Funktion stammen.
-- Anlagen befinden sich in einem Unterordner.
-- Aufwändige Berechnungen (z. B. inhaltliche Analyse der E-Mails) erfolgen in einem separaten Vorberechnungsschritt; die Ergebnisse werden in den JSON-Dateien gespeichert.
+- Aufwändige Berechnungen (z. B. inhaltliche Analyse der E-Mails) erfolgen in einem separaten Vorberechnungsschritt; die Ergebnisse werden in JSON-Dateien gespeichert.
+
+### 3.1 Dateien
+
+| Datei | Inhalt |
+|---|---|
+| `public/data/all-emails.json` | Alle 520 E-Mails (aufbereitet) |
+| `public/data/all-emails.org.json` | Original-Export aus Outlook (nicht im Git-Repository) |
+| `public/data/topics.json` | Topic-Zuordnung je E-Mail (aus `topics.csv` generiert) |
+| `public/data/keywords.json` | Stichwort → E-Mail Zuordnung |
+| `public/data/user-annotations.json` | Benutzer-Annotationen (eigene Topics, Kommentare) |
+| `public/data/attachments/` | 95 Anhänge (~140 MB), nicht im Git-Repository |
+
+### 3.2 Hinweise
+
+- Alle JSON-Dateien liegen in `public/data/` und sind zur Laufzeit per `fetch('/data/...')` erreichbar (entspricht dem früheren `src/assets/`-Ordner).
+- Der Ordner `public/data/attachments/` ist in `.gitignore` eingetragen und muss separat bereitgestellt werden.
 
 ---
 

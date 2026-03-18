@@ -1,0 +1,189 @@
+[
+  {
+    "id": "1",
+    "name": "Spiritualität, Philosophie und Psychologie",
+    "description": "Auseinandersetzung mit buddhistischen Traditionen (Zen, Dzogchen), radikaler Psychologie des Selbst und erkenntnistheoretischen Grundfragen.",
+    "subTopics": [
+      {
+        "id": "1.1",
+        "name": "Buddhismus & Zen",
+        "description": "Zen, Dzogchen und tibetischer Buddhismus als spirituelle Praxis. Zentrale Begriffe: Nicht-Wissen, Lichtkörper, Namkhai Norbu. Franz' primärer Bezugsrahmen für Selbsterfahrung und Weltsicht."
+      },
+      {
+        "id": "1.2",
+        "name": "Philosophie & Erkenntnistheorie",
+        "description": "Fragen nach Wirklichkeit, Konstruktion und Wahrheit. Referenzen auf Sprachphilosophie, Konstruktivismus und die Grenzen kognitiver Erfassbarkeit. Johannes' Denkrahmen: Wirklichkeit als Konstrukt."
+      },
+      {
+        "id": "1.3",
+        "name": "Psychologie & Selbst",
+        "description": "Ich-Gedanke als Virus, Ego-Kritik, Geilheit auf sich selber (nach Chögyam Trungpa). Auseinandersetzung mit narzisstischen Mustern und der Psychologie der Selbstwahrnehmung."
+      },
+      {
+        "id": "1.4",
+        "name": "Meditation & Spiritualität",
+        "description": "Spirituelle Praxis jenseits des Denkens. Das Padmasambhava-Prinzip als kybernetische Schleife aus Dharmakörper, Freudenkörper und Ergebniskörper. Direkte Erfahrung als Gegenpol zur Konzeptualisierung."
+      },
+      {
+        "id": "1.5",
+        "name": "Kybernetik & Konstruktivismus",
+        "description": "Systemdenken, Rückkopplungsschleifen und die konstruktivistische Sicht auf Wirklichkeit. Verbindung von spirituellen Modellen mit kybernetischen Konzepten."
+      }
+    ]
+  },
+  {
+    "id": "2",
+    "name": "Gesundheit, Krankheit und Vergänglichkeit",
+    "description": "Dokumentation physischer Verfallsprozesse, medizinischer Behandlungen und der Auseinandersetzung mit Endlichkeit und Tod.",
+    "subTopics": [
+      {
+        "id": "2.1",
+        "name": "Krankheit & Behandlung",
+        "description": "Franz' neuroendokriner Tumor, Bauchoperationen und Chemotherapie (Station 301, Virchow-Klinikum). Johannes' Schlaganfall und Blutdruckmedikation. Erfahrungen mit Ärzten und dem Medizinsystem (Dr. Latzke, Oberarzt Haase)."
+      },
+      {
+        "id": "2.2",
+        "name": "Tod & Trauer",
+        "description": "Die Kleistsche Fröhlichkeit kurz vor dem Tod. Der Fall Harald Schlenker — Johannes' bester Freund, dessen Tod im Suizid endete. Auseinandersetzung mit Sterben, Verlust und Endlichkeit."
+      },
+      {
+        "id": "2.3",
+        "name": "Ernährung & Prävention",
+        "description": "Franz' Altersdiabetes: Kontrolle ohne Medikation durch Diät. Weihnachtsplätzchen-Exzess und die Rückkehr zu Werten von 103 (von 465). Ernährung als Selbstverantwortung."
+      },
+      {
+        "id": "2.4",
+        "name": "Körper & Sport",
+        "description": "Der Hometrainer als ungenutzte Pflicht. Johannes' Hüttenwanderungen in den Bergen. Bewegung zwischen Einsicht und Unlust — der Körper als Gegenstand der Aufmerksamkeit."
+      }
+    ]
+  },
+  {
+    "id": "3",
+    "name": "Lebensgestaltung, Arbeit und Alltag",
+    "description": "Kontrast zwischen urbanem Eremitendasein in Berlin und bürgerlicher Pensionierung am Bodensee. Alltagsrituale, Berufsleben und Lebensentwürfe.",
+    "subTopics": [
+      {
+        "id": "3.1",
+        "name": "Alltag & Wohnen",
+        "description": "Franz' 1-Kilometer-Radius im Prenzlauer Berg. Der Thonet Freischwinger mit Lammfell-Armlehne als Reflexionszentrum. Flaschensammeln als kultischer Alltagssport. My home is my castle."
+      },
+      {
+        "id": "3.2",
+        "name": "Beruf & Karriere",
+        "description": "Johannes' Karrierephasen: Softwareentwicklung, Abteilungsmanagement, Marketing, Produktmanagement. Rückkehr zur Programmierung im Ruhestand. Franz' Rückblick auf das Berufsleben."
+      },
+      {
+        "id": "3.3",
+        "name": "Ruhestand & Lebensabschnitte",
+        "description": "Johannes' Übergang in den Ruhestand als Übung im Nichtstun. Der Manager als Nicht-Tuer. Pläne für freiberufliche Projekttätigkeit. Neue Freiheiten und Orientierungslosigkeit."
+      },
+      {
+        "id": "3.4",
+        "name": "Kaffee & Genuss",
+        "description": "Die 25-jährige Kaffee-Odyssee an der Pavoni-Maschine. Das schwäbische Käpsele als Lehrmeister. Ranking 1–10, Johannes bei Level 8,5. Dünnwandiges Arzberg-Porzellan als Geschmacksfaktor."
+      },
+      {
+        "id": "3.5",
+        "name": "Lebenskonzepte & Lebensführung",
+        "description": "Grundsätzliche Entwürfe des guten Lebens. Franz: Lebensplanung als Lebensvernichtung. Johannes: Identität als Wirksamkeit in der Welt. Gegensätzliche, aber respektvolle Lebensentwürfe."
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Gesellschaft, Zivilisation und Politik",
+    "description": "Analyse der zeitgenössischen Krise: Corona als Soziopathologie, politische Kommentare, Kapitalismuskritik und Stadtsoziologie.",
+    "subTopics": [
+      {
+        "id": "4.1",
+        "name": "Corona-Pandemie",
+        "description": "Franz: Pandemie als Symptom des Ich-Virus, Lösung in radikaler Isolation. Johannes: Kritik an Obrigkeitshörigkeit, Paternalismus des Staates und medialer Gleichschaltung. Gegensätzliche Reaktionen auf dieselbe Krise."
+      },
+      {
+        "id": "4.2",
+        "name": "Politik & Demokratie",
+        "description": "Donald Trump als Zerrspiegel der Gesellschaft (Franz) vs. Mainstream-Kritiker (Johannes). Bill Gates als Philanthrop oder Strippenzieher. Kommentare zum politischen Zeitgeschehen."
+      },
+      {
+        "id": "4.3",
+        "name": "Kapitalismus & Gesellschaftskritik",
+        "description": "Kritik an kapitalistischen Strukturen, Konsumgesellschaft und Verwertungslogik. Gentrifizierung der Oderberger Straße als gelebtes Beispiel gesellschaftlicher Transformation."
+      },
+      {
+        "id": "4.4",
+        "name": "Technik & Digitalisierung",
+        "description": "Smartphones, Software und digitale Werkzeuge im Alltag. Ambivalenz gegenüber Technik: Nützlichkeit vs. Entfremdung. Johannes' technologische Kompetenz als Hintergrund."
+      },
+      {
+        "id": "4.5",
+        "name": "Stadtleben & Soziales",
+        "description": "Prenzlauer Berg: Kastanienallee, Hotel Stadtbad, vietnamesische Gastronomie, Mauerpark. Die Stadt als soziologisches Beobachtungsfeld und Lebensraum."
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Zwischenmenschliches, Herkunft und Familie",
+    "description": "Rekonstruktion familiärer Narrative, Freundschaft, Kontakt und Identitätsbildung durch Herkunft.",
+    "subTopics": [
+      {
+        "id": "5.1",
+        "name": "Familiengeschichte & Herkunft",
+        "description": "Rosa (Großvaters Schwester, jung gestorben) und Opa Sepp. Die Oma aus Schönau, die sich setzte und zu studieren begann. Familiäre Archive als Fundament der Identität."
+      },
+      {
+        "id": "5.2",
+        "name": "Eltern & Kinder",
+        "description": "Johannes' Tochter Johanna — raumgreifend und übergriffig wie ich selbst. Franz' Aversion gegen den Begriff Erziehung. Der Generationenvertrag als Thema."
+      },
+      {
+        "id": "5.3",
+        "name": "Freundschaft & Kontakt",
+        "description": "Referenz auf Montaigne und La Boétie: wahren Kontakt als seltene, unumkehrbare Freiheitserfahrung. Die Korrespondenz selbst als Experiment in Kontakt und Begegnung."
+      },
+      {
+        "id": "5.4",
+        "name": "Identität & Biografie",
+        "description": "Biografische Reflexionen und Selbstverortung. Wer bin ich — jenseits meiner Rollen? Die gemeinsame Berliner Vergangenheit als Folie für die gegenwärtige Korrespondenz."
+      },
+      {
+        "id": "5.5",
+        "name": "Kommunikation & Schreiben",
+        "description": "Der Schreibprozess als explizites Thema: Warum schreiben? Was schreiben? Stil, Ton und die Suche nach dem richtigen Ausdruck. Robert Wilson: If you know what you do, it's not worth doing it."
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "name": "Kunst, Kultur und Intellekt",
+    "description": "Kulturelle Referenzen als Illustration philosophischer Standpunkte: Literatur, bildende Kunst, Musik und intellektuelle Biografie.",
+    "subTopics": [
+      {
+        "id": "6.1",
+        "name": "Literatur & Lektüre",
+        "description": "Alfred Döblin (Berlin Alexanderplatz-Original an Franz' Wand), Harari, David Foster Wallace, Galina Schatalova. Bücher als Gesprächsanlass und Denkhilfe."
+      },
+      {
+        "id": "6.2",
+        "name": "Bildende Kunst & Design",
+        "description": "Andy Warhol-Original in Franz' Wohnung (Geschenk an Claudia aus ihrer Zeit als Kunsthändlerin). Alltagsästhetik, Design und das Schöne im Gewöhnlichen."
+      },
+      {
+        "id": "6.3",
+        "name": "Musik & Ästhetik",
+        "description": "Musik als Lebensbegleitung und ästhetische Erfahrung. Pina Bausch: Zeige mir, wie du gehst, und ich sage dir, wer du bist. Ästhetik als Erkenntnisweg."
+      },
+      {
+        "id": "6.4",
+        "name": "Intellektuelle Zirkel & Geschichte",
+        "description": "Die Holzkamp-Lesegruppe in Berlin (Ruth, Sanni, Franz, Johannes). Parusie als Begriff für die Rückdatierung von Erwartungen. Die gemeinsame intellektuelle Vergangenheit der beiden."
+      },
+      {
+        "id": "6.5",
+        "name": "Technologie & Software",
+        "description": "Johannes' Softwarekarriere und Rückkehr zur Programmierung. Künstliche Intelligenz als Thema. Technologie im Spannungsfeld von Nützlichkeit und gesellschaftlicher Wirkung."
+      }
+    ]
+  }
+]
