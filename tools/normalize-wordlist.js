@@ -88,22 +88,22 @@ async function main() {
 
   // --- keywords.json erstellen ---
 
-  const lemmaMap = new Map(); // lemma → Set<fileId>
+  const lemmaMap = new Map(); // lemma → Set<messageId>
 
   for (const entry of relevant) {
     const lemma = mapping[entry.word];
     if (!lemma) continue;
 
     if (!lemmaMap.has(lemma)) lemmaMap.set(lemma, new Set());
-    for (const fid of entry.fileIds) lemmaMap.get(lemma).add(fid);
+    for (const mid of entry.messageIds) lemmaMap.get(lemma).add(mid);
   }
 
   const keywords = [...lemmaMap.entries()]
     .sort((a, b) => b[1].size - a[1].size)
-    .map(([keyword, fileIds]) => ({
+    .map(([keyword, messageIds]) => ({
       keyword,
-      count: fileIds.size,
-      fileIds: [...fileIds].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+      count: messageIds.size,
+      messageIds: [...messageIds].sort((a, b) => a - b),
     }));
 
   writeFileSync(OUTPUT_FILE, JSON.stringify(keywords, null, 2), 'utf-8');

@@ -74,7 +74,7 @@ console.log(`Lese ${EMAILS_FILE} ...`);
 const emails = JSON.parse(readFileSync(EMAILS_FILE, 'utf-8'));
 console.log(`${emails.length} E-Mails geladen.`);
 
-// Map: word → { count, fileIds (Set) }
+// Map: word → { count, messageIds (Set) }
 const wordMap = new Map();
 
 for (const email of emails) {
@@ -83,21 +83,21 @@ for (const email of emails) {
 
   for (const word of words) {
     if (!wordMap.has(word)) {
-      wordMap.set(word, { count: 0, fileIds: new Set() });
+      wordMap.set(word, { count: 0, messageIds: new Set() });
     }
     const entry = wordMap.get(word);
     entry.count++;
-    entry.fileIds.add(email.fileId);
+    entry.messageIds.add(email.messageId);
   }
 }
 
 // Sortieren nach Häufigkeit (absteigend)
 const wordlist = [...wordMap.entries()]
   .sort((a, b) => b[1].count - a[1].count)
-  .map(([word, { count, fileIds }]) => ({
+  .map(([word, { count, messageIds }]) => ({
     word,
     count,
-    fileIds: [...fileIds].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+    messageIds: [...messageIds].sort((a, b) => a - b),
   }));
 
 writeFileSync(OUTPUT_FILE, JSON.stringify(wordlist, null, 2), 'utf-8');
