@@ -21,7 +21,7 @@ Der Reviewer identifizierte Punkte in drei Prioritätsstufen:
 | Punkt | Bewertung |
 |---|---|
 | **Enrichment vorlagern:** `filteredEmails` enriched bei jeder Filteränderung alle passenden E-Mails neu. Stattdessen ein privates `_enrichedEmails`-Signal einführen, das einmalig alle 520 anreichert. | **Übernommen.** Echter Designfehler. |
-| **`Map` durch `Record` ersetzen:** `Map` in Signals ist problematisch wegen Referenzgleichheit. | **Teilweise übernommen.** Die Immutabilitätsregel ist korrekt und wurde als Kommentar in der Spec festgehalten (`update(map => new Map(map))`). `Record` statt `Map` wurde abgelehnt — `Map` ist typ-sicherer und der Workaround trivial. |
+| **`Map` durch `Record` ersetzen:** `Map` in Signals ist problematisch wegen Referenzgleichheit. | **Nachträglich vollständig übernommen** — nach Entscheidung für `@ngrx/signals` `signalStore()`. `patchState()` erzwingt Immutabilität automatisch; `Record<number, T>` wird als State-Typ verwendet. |
 | **Annotations-Persistierung klären:** `saveAnnotation()` ohne Backend-Klärung. | **Nicht übernommen.** War bereits in der Spec dokumentiert (`localStorage`). Kein neuer Erkenntnisgewinn. |
 
 #### Mittlere Priorität (P2)
@@ -44,3 +44,37 @@ Der Reviewer identifizierte Punkte in drei Prioritätsstufen:
 
 - **8.3:** Privates `_enrichedEmails`-Signal ergänzt; `error`-Signal ergänzt; Immutabilitätsregel für `_annotations` als Kommentar festgehalten.
 - **8.5:** `_enrichedEmails` als eigener Abschnitt; `filteredEmails` und `selectedEmail` greifen jetzt auf `_enrichedEmails` statt auf `_emails` zu; `enrich()` wird nicht mehr in `filteredEmails` aufgerufen.
+
+---
+
+## Review 2 — Implementierung Datenmodell und Signal Store
+
+**Datum:** 2026-03-19
+**Reviewer:** Claude Opus 4.6 (Experte für Angular, TypeScript, NgRx/Signal Store)
+**Gegenstand:** Implementierung in `email.models.ts`, `mail.helpers.ts`, `mail.store.ts`
+**Fragestellung:** Ist die Implementierung korrekt, vollständig und entspricht sie der Spezifikation und den Best Practices?
+
+### Ergebnisse des Reviews
+
+Der Reviewer identifizierte Punkte in drei Prioritätsstufen:
+
+#### Mittlere Priorität (P2)
+
+| Punkt | Bewertung |
+|---|---|
+| **`extraTopics` in Filterung ignoriert:** `matchesTopics()` berücksichtigt `annotation.extraTopics` nicht — nutzer-annotierte Themen werden beim Filtern nicht gefunden. | **Übernommen und behoben.** Echter Fehler: Annotations wären im UI wirkungslos gewesen. |
+| **Side-Effect in `patchState()`:** `saveAnnotationsToStorage()` wurde innerhalb des `patchState()`-Updaters aufgerufen. Updater sollen pure sein (nur neuen State berechnen). | **Übernommen und behoben.** State wird jetzt zuerst berechnet, dann Storage geschrieben, dann `patchState()` aufgerufen. |
+| **`saveAnnotationsToStorage()` ohne try/catch:** Schlägt bei vollem localStorage (Quota exceeded) unbehandelt fehl. | **Übernommen und behoben.** Try/catch ergänzt, Fehler wird ignoriert (fail silently). |
+
+#### Niedrige Priorität (P3)
+
+| Punkt | Bewertung |
+|---|---|
+| **`_enrichedEmails` im Store-API exponiert:** Konvention `_`-Präfix signalisiert „privat", ist aber öffentlich zugänglich. | **Zurückgestellt.** Nur Konventionsproblem, kein Fehler. Kann bei Bedarf als closure-lokale Variable umgebaut werden. |
+| **Keine Validierung der localStorage-Daten:** Deserialisierte Annotations-Daten werden ohne Typprüfung übernommen. | **Zurückgestellt.** Privates Tool, einziger Nutzer schreibt die Daten selbst. Kein realistisches Fehlerrisiko. |
+| **`LoadState` nicht als benannter Typ:** `'idle' \| 'loading' \| 'loaded' \| 'error'` ist inline definiert. | **Zurückgestellt.** Kosmetisch. Kann bei konkretem Bedarf (z.B. gemeinsame Nutzung) extrahiert werden. |
+
+### Übernommene Änderungen im Code
+
+- **`mail.helpers.ts`:** `matchesTopics()` merged `annotation.extraTopics` in `allSubIds` vor der Filterprüfung.
+- **`mail.store.ts`:** `saveAnnotation()` und `deleteAnnotation()` berechnen den neuen State außerhalb von `patchState()`; `saveAnnotationsToStorage()` mit try/catch.
