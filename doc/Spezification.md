@@ -182,14 +182,16 @@ Gleiches inkrementelles Muster wie Schritt 4.
 | Technologie           | Entscheidung                          |
 |-----------------------|---------------------------------------|
 | Framework             | Angular (neueste Version)             |
-| Change Detection      | Zoneless                              |
+| Change Detection      | Zoneless / OnPush                     |
 | Komponenten           | Standalone Components                 |
-| Reaktivität           | Signals                               |
+| Reaktivität           | Signals + `@ngrx/signals`             |
+| State Management      | `signalStore()` aus `@ngrx/signals`   |
 | Forms                 | Signal-basierte Forms (wenn nötig)    |
 | UI-Bibliothek         | Angular Material 3                    |
 | Styling               | SCSS                                  |
 | Splitter-Layout       | `angular-split`                       |
 | Backend               | keines                                |
+| Test-Framework        | Vitest (Angular-Standard ab v20)      |
 
 ---
 
@@ -203,25 +205,41 @@ Gleiches inkrementelles Muster wie Schritt 4.
 ### Ordnerstruktur
 
 ```
-src/
-  app/
-    core/
-      services/
-        mail-data.service.ts     ← Datenladen, Signal-Store
-        filter.service.ts
-        layout.service.ts        ← localStorage-Persistenz für Layout
-    features/
-      dashboard/
-      mail-view/
-        filter-panel/
-        mail-list/
-        mail-detail/
-      settings/
-    shell/
-      app-shell.component.ts     ← Top-Navigation + router-outlet
-    app.routes.ts
-    app.config.ts
+src/app/
+├── core/                          # Globale Singletons (Theme, Layout)
+│   └── services/
+│       ├── theme.ts               ← ThemeService (Signal Store)
+│       └── layout.ts              ← LayoutService (localStorage-Persistenz)
+├── shared/                        # Wiederverwendbare UI-Elemente
+│   ├── components/                # Dumb Components (app-weit)
+│   ├── directives/
+│   └── pipes/
+├── features/
+│   ├── dashboard/
+│   │   ├── pages/
+│   │   │   └── dashboard.ts       ← Smart Component (Route)
+│   │   └── ui/                    ← Feature-spezifische Komponenten
+│   ├── mail/
+│   │   ├── data-access/
+│   │   │   └── mail.store.ts      ← signalStore() (Daten, Filter, Selection)
+│   │   ├── pages/
+│   │   │   └── mail-view.ts       ← Smart Component (Route)
+│   │   └── ui/
+│   │       ├── filter-panel/
+│   │       ├── mail-list/
+│   │       └── mail-detail/
+│   └── settings/
+│       └── pages/
+│           └── settings.ts
+├── shell/
+│   └── app-shell.ts               ← Top-Navigation + router-outlet
+├── app.routes.ts
+└── app.config.ts
 ```
+
+**Dateibenennungskonvention:** Kein `.component`-Suffix — Angular 20+ Standard.
+`mail-list.ts` statt `mail-list.component.ts`, entsprechend für Templates und Styles
+(`mail-list.html`, `mail-list.scss`).
 
 ---
 
@@ -438,63 +456,70 @@ passiver Wert, der in der App nicht aktiv verwendet wird.
 
 ---
 
-### 8.3 Signal Store — MailDataService
+### 8.3 Signal Store — `MailStore`
 
-Der `MailDataService` ist der zentrale Signal Store der Anwendung (`providedIn: 'root'`).
-Er lädt alle JSON-Dateien, hält den App-Zustand als Signals und stellt berechnete
-Ansichten als Computed Signals bereit.
+Der zentrale Store liegt in `features/mail/data-access/mail.store.ts` und wird mit
+`signalStore()` aus `@ngrx/signals` implementiert. `patchState()` stellt dabei
+automatisch Immutabilität bei Updates sicher — kein manuelles `new Map()`-Klonen nötig.
 
 ```ts
 // Ladezustand
 type LoadState = 'idle' | 'loading' | 'loaded' | 'error';
 
-@Injectable({ providedIn: 'root' })
-export class MailDataService {
-
-  // --- Rohdaten (privat, werden beim Start einmalig geladen) ---
-  private readonly _emails         = signal<Email[]>([]);
-  private readonly _topicHierarchy = signal<TopicCategory[]>([]);
-  private readonly _topicsMap      = signal<Map<number, EmailTopics>>(new Map());
-  private readonly _summariesMap   = signal<Map<number, EmailSummary>>(new Map());
-  private readonly _keywords       = signal<Keyword[]>([]);
-  private readonly _annotations    = signal<Map<number, UserAnnotation>>(new Map());
-  //   ↑ Beim Ändern immer neue Map-Instanz erzeugen (via update(map => new Map(map))),
-  //     da Angular Signals auf Referenzgleichheit prüfen.
-
-  // --- UI-Zustand ---
-  readonly loadState        = signal<LoadState>('idle');
-  readonly error            = signal<string | null>(null);  // Fehlermeldung bei loadState 'error'
-  readonly selectedEmailId  = signal<number | null>(null);
-  readonly filter           = signal<FilterState>(defaultFilter);
-  readonly viewMode         = signal<'list' | 'threads'>('list');
-
-  // --- Computed Signals (privat → intern) ---
-  private readonly _enrichedEmails = computed(/* → 8.5 */);
-  //   ↑ Reichert einmalig alle 520 E-Mails mit Topics, Summaries und Annotations an.
-  //     filteredEmails und selectedEmail greifen auf dieses Signal zu.
-
-  // --- Computed Signals (öffentlich, siehe 8.5) ---
-  readonly emails           = computed(() => this._emails());
-  readonly topicHierarchy   = computed(() => this._topicHierarchy());
-  readonly keywords         = computed(() => this._keywords());
-  readonly filteredEmails   = computed(/* → 8.5 */);
-  readonly threads          = computed(/* → 8.5 */);
-  readonly selectedEmail    = computed(/* → 8.5 */);
-  readonly filterStats      = computed(/* → 8.5 */);
-
-  // --- Methoden ---
-  async loadAll(): Promise<void>;                              // Lädt alle JSON-Dateien parallel
-  selectEmail(id: number | null): void;                       // Setzt selectedEmailId
-  setFilter(partial: Partial<FilterState>): void;             // Merged Partial in FilterState
-  clearFilter(): void;                                        // Setzt Filter zurück auf defaultFilter
-  saveAnnotation(annotation: UserAnnotation): void;           // Speichert in Map + localStorage
-  deleteAnnotation(messageId: number): void;
+// Store-State (interner Zustand)
+interface MailState {
+  emails:         Email[];
+  topicHierarchy: TopicCategory[];
+  topicsMap:      Record<number, EmailTopics>;
+  summariesMap:   Record<number, EmailSummary>;
+  keywords:       Keyword[];
+  annotations:    Record<number, UserAnnotation>;
+  loadState:      LoadState;
+  error:          string | null;
+  selectedEmailId: number | null;
+  filter:         FilterState;
+  viewMode:       'list' | 'threads';
 }
+
+const initialState: MailState = {
+  emails:          [],
+  topicHierarchy:  [],
+  topicsMap:       {},
+  summariesMap:    {},
+  keywords:        [],
+  annotations:     {},
+  loadState:       'idle',
+  error:           null,
+  selectedEmailId: null,
+  filter:          defaultFilter,
+  viewMode:        'list',
+};
+
+export const MailStore = signalStore(
+  { providedIn: 'root' },
+  withState(initialState),
+  withComputed(/* → 8.5 */),
+  withMethods((store) => ({
+    async loadAll(): Promise<void> { ... },          // Lädt alle JSON-Dateien parallel
+    selectEmail(id: number | null): void { ... },    // Setzt selectedEmailId
+    setFilter(partial: Partial<FilterState>): void { // Merged Partial in FilterState
+      patchState(store, s => ({ filter: { ...s.filter, ...partial } }));
+    },
+    clearFilter(): void {
+      patchState(store, { filter: defaultFilter });
+    },
+    saveAnnotation(annotation: UserAnnotation): void { ... }, // patchState + localStorage
+    deleteAnnotation(messageId: number): void { ... },
+  }))
+);
 ```
 
 **Datenladen:** `loadAll()` startet alle `fetch()`-Aufrufe parallel (`Promise.all`) und
-setzt `loadState` auf `'loading'` bzw. nach Abschluss auf `'loaded'` oder `'error'`.
-Wird einmalig in `app.config.ts` über einen `APP_INITIALIZER` aufgerufen.
+aktualisiert den Store via `patchState()`. Wird einmalig in `app.config.ts` über einen
+`APP_INITIALIZER` aufgerufen.
+
+**`Record` statt `Map`:** `topicsMap`, `summariesMap` und `annotations` verwenden
+`Record<number, T>` — JSON-serialisierbar und kompatibel mit `patchState()`.
 
 **User Annotations:** werden zusätzlich in `localStorage` persistiert
 (Schlüssel: `franz-app.annotations`), damit sie bei einem Reload erhalten bleiben.
@@ -534,16 +559,22 @@ Kriterien erfüllen, um in `filteredEmails` zu erscheinen.
 
 ### 8.5 Computed Signals
 
-#### `_enrichedEmails` (privat)
+Die Computed Signals werden in `withComputed()` des `signalStore()` definiert.
+`store` ist der Store-Kontext mit allen State-Signals.
+
+#### `enrichedEmails` (store-intern)
 
 Reichert einmalig alle 520 E-Mails mit Topics, Summaries und Annotations an.
-Wird neu berechnet wenn `_topicsMap`, `_summariesMap` oder `_annotations` sich ändern —
+Wird nur neu berechnet wenn `topicsMap`, `summariesMap` oder `annotations` sich ändern —
 nicht bei jeder Filteränderung.
 
 ```ts
-private readonly _enrichedEmails = computed((): EnrichedEmail[] =>
-  this._emails().map(e => enrich(e, this._topicsMap(), this._summariesMap(), this._annotations()))
-);
+withComputed((store) => {
+  const enrichedEmails = computed((): EnrichedEmail[] =>
+    store.emails().map(e => enrich(e, store.topicsMap(), store.summariesMap(), store.annotations()))
+  );
+  return { enrichedEmails, filteredEmails, threads, selectedEmail, filterStats };
+})
 ```
 
 #### `filteredEmails`
@@ -551,9 +582,9 @@ private readonly _enrichedEmails = computed((): EnrichedEmail[] =>
 Filtert auf dem bereits angereicherten Set — kein erneutes `enrich()`.
 
 ```ts
-readonly filteredEmails = computed((): EnrichedEmail[] => {
-  const f = this.filter();
-  return this._enrichedEmails()
+const filteredEmails = computed((): EnrichedEmail[] => {
+  const f = store.filter();
+  return enrichedEmails()
     .filter(e => matchesSender(e, f.sender))
     .filter(e => matchesDateRange(e, f.dateFrom, f.dateTo))
     .filter(e => matchesTopics(e, f.mainTopicIds, f.subTopicIds))
@@ -566,8 +597,8 @@ readonly filteredEmails = computed((): EnrichedEmail[] => {
 #### `threads`
 
 ```ts
-readonly threads = computed((): Thread[] => {
-  const byThread = Map.groupBy(this.filteredEmails(), e => e.threadId);
+const threads = computed((): Thread[] => {
+  const byThread = Map.groupBy(filteredEmails(), e => e.threadId);
   return [...byThread.entries()]
     .map(([threadId, emails]) => ({
       threadId,
@@ -580,20 +611,18 @@ readonly threads = computed((): Thread[] => {
 
 #### `selectedEmail`
 
-Sucht direkt in `_enrichedEmails` — kein erneutes `enrich()`. Die selektierte E-Mail
+Sucht in `enrichedEmails` — kein erneutes `enrich()`. Die selektierte E-Mail
 bleibt sichtbar auch wenn der aktive Filter sie ausschließen würde (bewusste UX-Entscheidung).
 
 ```ts
-readonly selectedEmail = computed((): EnrichedEmail | null => {
-  const id = this.selectedEmailId();
+const selectedEmail = computed((): EnrichedEmail | null => {
+  const id = store.selectedEmailId();
   if (id === null) return null;
-  return this._enrichedEmails().find(e => e.messageId === id) ?? null;
+  return enrichedEmails().find(e => e.messageId === id) ?? null;
 });
 ```
 
 #### `filterStats`
-
-Metainformationen für die Filter-UI (z.B. Anzahl Treffer je Topic):
 
 ```ts
 interface FilterStats {
@@ -601,8 +630,44 @@ interface FilterStats {
   matched:  number;   // Anzahl nach aktuellem Filter
 }
 
-readonly filterStats = computed((): FilterStats => ({
-  total:   this._emails().length,
-  matched: this.filteredEmails().length,
+const filterStats = computed((): FilterStats => ({
+  total:   store.emails().length,
+  matched: filteredEmails().length,
 }));
+```
+
+---
+
+## 9. Testing
+
+### 9.1 Test-Framework
+
+Das Projekt verwendet **Vitest** als Test-Runner (Angular-Standard ab v20, konfiguriert über `@angular/build:unit-test`). Es gibt **kein Jasmine** und keine Karma-Browser-Umgebung.
+
+- Kein `spyOn()` als Global — stattdessen `vi.spyOn()` aus Vitest
+- Kein `jasmine`-Namespace — stattdessen `vi.fn()`, `vi.spyOn()`, `MockInstance` etc.
+- Tests laufen mit `ng test`
+
+### 9.2 Store-Tests: Testdaten einschleusen
+
+`patchState(store, ...)` kann **nicht** von außerhalb des Stores auf eine via `TestBed.inject()` erhaltene Store-Instanz aufgerufen werden — der injizierte Store ist ein `StateSource` (read-only nach außen), kein `WritableStateSource`.
+
+Um Testdaten in den Store zu laden, muss **`loadAll()`** über einen gemockten `fetch` aufgerufen werden:
+
+```ts
+// fetch mocken
+vi.spyOn(globalThis, 'fetch').mockImplementation((url: string) => {
+  const data = urlToData(url); // Testdaten je nach URL zurückgeben
+  return Promise.resolve(new Response(JSON.stringify(data)));
+});
+
+// dann ganz normal laden
+await store.loadAll();
+```
+
+### 9.3 localStorage mocken
+
+```ts
+vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
+vi.spyOn(Storage.prototype, 'setItem');
 ```

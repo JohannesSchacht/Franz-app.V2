@@ -11,8 +11,9 @@ You are an expert in TypeScript, Angular, and scalable web application developme
 
 - Always use standalone components over NgModules
 - Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
-- Use signals for state management
+- Use signals for state management; use `@ngrx/signals` `signalStore()` for feature stores
 - Implement lazy loading for feature routes
+- **File naming:** No `.component` suffix — Angular 20+ standard. Use `mail-list.ts`, `mail-list.html`, `mail-list.scss` (not `mail-list.component.ts`). The same applies to other Angular artifacts where the type is clear from context.
 - Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
 - Use `NgOptimizedImage` for all static images.
   - `NgOptimizedImage` does not work for inline base64 images.
