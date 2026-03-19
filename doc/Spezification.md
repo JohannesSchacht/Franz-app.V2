@@ -241,21 +241,56 @@ src/app/
 `mail-list.ts` statt `mail-list.component.ts`, entsprechend für Templates und Styles
 (`mail-list.html`, `mail-list.scss`).
 
+**UI-Komponenten:** Angular Material 3 wird für alle Standard-UI-Elemente verwendet
+(Toolbar, Navigation, Spinner, Progress-Bar, Buttons etc.). Abweichungen nur mit
+expliziter Begründung.
+
+**Shell-Komponente:** `app.ts` rendert ausschließlich `<app-shell>`. Die Shell enthält
+die `mat-toolbar` mit Navigation und das `<router-outlet>`. Kein Applikations-Code
+in `app.ts`.
+
+**Datenladen:** `loadAll()` wird im Constructor von `app-shell.ts` aufgerufen — nicht
+über `APP_INITIALIZER`. Die App rendert sofort; der Ladefortschritt wird in der UI
+angezeigt (siehe 6.1).
+
 ---
 
 ## 6. UI-Struktur und Layout
 
 ### 6.1 Top-Navigation
 
-Die Anwendung verwendet eine **Top-Toolbar** mit drei Navigationspunkten:
+Die Anwendung verwendet eine **Top-Toolbar** (`mat-toolbar`) mit zwei Navigationspunkten:
 
 ```
-┌────────────────────────────────────────────────────────┐
-│  Franz-App      [ Dashboard ]  [ Mails ]  [ Settings ] │
-└────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│  Franz & Johannes      [ Dashboard ]  [ Mails ]     [🎨]        │
+│  ════════════════════════════════════════════════════════════    │  ← mat-progress-bar (nur beim Laden)
+└──────────────────────────────────────────────────────────────────┘
 ```
 
-Begründung: Die Mail-Ansicht benötigt bereits drei Spalten (Filter, Liste, Detail). Eine zusätzliche Sidenav für die Navigation würde den Platz zu stark einschränken.
+Begründung: Die Mail-Ansicht benötigt bereits drei Spalten (Filter, Liste, Detail). Eine
+zusätzliche Sidenav für die Navigation würde den Platz zu stark einschränken.
+
+**Theme-Switcher:** Ein `mat-icon-button` (Palette-Icon) ganz rechts öffnet ein
+`mat-menu` mit zwei beschrifteten Abschnitten:
+
+**Farbschema** _(Section-Header)_
+- System / Hell / Dunkel
+
+`mat-divider`
+
+**Palette** _(Section-Header)_
+- Azure & Blue · Cyan & Orange · Magenta & Violet · Rose & Red
+
+Die aktive Auswahl wird pro Abschnitt mit einem Checkmark (`mat-icon` „check")
+hervorgehoben. Die Einstellung wird im `localStorage` gespeichert und beim nächsten
+Start wiederhergestellt.
+
+**Favicon:** Ein einfaches Icon passend zur aktiven Palette (wird später spezifiziert).
+
+**Ladeindikator:** Während `loadState === 'loading'` wird eine `mat-progress-bar`
+(indeterminate) direkt unterhalb der Toolbar angezeigt. Sie erscheint erst nach
+**500 ms Verzögerung**, damit sie bei schnellen Verbindungen gar nicht sichtbar wird.
 
 ### 6.2 Routen
 
@@ -263,7 +298,6 @@ Begründung: Die Mail-Ansicht benötigt bereits drei Spalten (Filter, Liste, Det
 /                → Redirect nach /dashboard
 /dashboard       → Dashboard-Ansicht
 /mails           → Mail-Ansicht (3-Spalten-Layout)
-/settings        → Einstellungen
 ```
 
 Alle Routen werden lazy geladen (`loadComponent`). Preloading-Strategie: `PreloadAllModules`.
@@ -295,6 +329,15 @@ Die Mail-Ansicht besteht aus drei Spalten, die mit `angular-split` implementiert
 **Liste vs. Threads:**
 - Innerhalb der Mail-Liste gibt es einen Umschalter `[ Liste | Threads ]`
 - Threads sind keine eigene Route, sondern eine Darstellungsoption der Mail-Liste
+
+**Keyboard-Navigation:**
+- `↑` / `↓` in der Mail-Liste navigiert zwischen den Mails
+- `Enter` öffnet die selektierte Mail im Detail-Bereich
+- `Escape` setzt den Fokus zurück auf die Mail-Liste
+
+**Filter-Verhalten bei Selektion:**
+- Wenn eine Mail selektiert ist und ein Filter gesetzt wird, der diese Mail ausschließt,
+  wird die Selektion zurückgesetzt (`selectedEmailId = null`)
 
 **Selektierte Mail:**
 - Die aktuell angezeigte Mail wird als Signal gehalten (`selectedMailId = signal<string | null>(null)`)

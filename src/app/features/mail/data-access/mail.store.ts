@@ -238,9 +238,14 @@ export const MailStore = signalStore(
     },
 
     setFilter(partial: Partial<FilterState>): void {
-      patchState(store, (s) => ({
-        filter: { ...s.filter, ...partial },
-      }));
+      patchState(store, (s) => ({ filter: { ...s.filter, ...partial } }));
+      const selectedId = store.selectedEmailId();
+      if (selectedId !== null) {
+        const stillVisible = store.filteredEmails().some((e) => e.messageId === selectedId);
+        if (!stillVisible) {
+          patchState(store, { selectedEmailId: null });
+        }
+      }
     },
 
     clearFilter(): void {

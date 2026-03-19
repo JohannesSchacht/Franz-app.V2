@@ -340,7 +340,7 @@ describe('MailStore', () => {
       expect(selected!.summaryShort).toBe('Kurz 1');
     });
 
-    it('should remain visible even when the active filter excludes it', () => {
+    it('should be reset when the active filter excludes it', () => {
       store.selectEmail(1);
       // Filter to only johannes — email 1 is from franz
       store.setFilter({ sender: 'johannes' });
@@ -348,10 +348,8 @@ describe('MailStore', () => {
       // filteredEmails should NOT contain email 1
       expect(store.filteredEmails().find((e) => e.messageId === 1)).toBeUndefined();
 
-      // But selectedEmail still returns it
-      const selected = store.selectedEmail();
-      expect(selected).not.toBeNull();
-      expect(selected!.messageId).toBe(1);
+      // selectedEmail is reset to null
+      expect(store.selectedEmail()).toBeNull();
     });
 
     it('should return null for a non-existent messageId', () => {
