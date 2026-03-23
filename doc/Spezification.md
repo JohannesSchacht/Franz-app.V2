@@ -758,8 +758,7 @@ Ein responsives Grid (3 Spalten auf Desktop, 2 auf Tablet, 1 auf Mobile) aus
 
 | Kachel | Inhalt |
 |---|---|
-| **E-Mails gesamt** | 520 |
-| **Zeitraum** | „17. Apr 2020 – 30. Okt 2022 (30 Monate)" |
+| **E-Mails gesamt** | 520 · Zeitraum als Sub-Info (z. B. „Apr 2020 – Okt 2022") |
 | **Absender** | Johannes: N · Franz: M |
 | **Threads** | Anzahl Threads mit ≥2 E-Mails (Einzelmails ohne Antwort zählen nicht als Thread) |
 | **Topics** | „6 Hauptthemen · N Unterthemen" |
@@ -783,7 +782,7 @@ Die Farben für Johannes und Franz folgen den aktiven Theme-Paletten-Farben
 - Typ: Gestapeltes Balkendiagramm (`bar`, `stack`)
 - X-Achse: Monate (Apr 2020 – Okt 2022), gedreht wenn nötig
 - Y-Achse: Anzahl E-Mails
-- Serien: Johannes (Farbe 1), Franz (Farbe 2)
+- Serien: Franz (unten), Johannes (oben) — konsistent mit der Wortmarke (Franz links, Johannes rechts)
 - Tooltip: Monatsname, Anzahl je Absender, Gesamt
 - Label: Gesamtsumme je Monat **über** dem gestapelten Balken (position `'top'` auf der obersten Serie)
 
@@ -797,7 +796,7 @@ Die Farben für Johannes und Franz folgen den aktiven Theme-Paletten-Farben
 #### 10.3.3 Tageszeit-Verteilung
 
 - Typ: Gruppiertes Balkendiagramm
-- X-Achse: Nacht (0–6 h) · Morgen (6–12 h) · Nachmittag (12–18 h) · Abend (18–24 h)
+- X-Achse: Vormittag (06–12 h) · Nachmittag (12–18 h) · Abend (18–22 h) · Nacht (22–06 h)
 - Y-Achse: Anzahl E-Mails
 - Serien: Johannes, Franz
 
@@ -837,7 +836,7 @@ Die Farben für Johannes und Franz folgen den aktiven Theme-Paletten-Farben
 - Typ: Donut-Chart (`pie`, `radius: ['40%', '70%']`)
 - Segmente: Johannes, Franz
 - Tooltip: Anzahl E-Mails mit Anhang
-- Zentrierter Label: Gesamtanzahl
+- Stat-Chip darunter: Gesamtanzahl E-Mails mit Anhang
 
 ---
 

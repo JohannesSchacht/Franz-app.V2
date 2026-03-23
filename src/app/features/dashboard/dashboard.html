@@ -129,7 +129,7 @@
         E-Mails pro Monat
       </div>
       <div class="card-body">
-        <div echarts [options]="timelineOptions()" style="height: 300px"></div>
+        <div echarts [options]="timelineOptions()" style="height: 300px" aria-label="Diagramm: E-Mails pro Monat"></div>
       </div>
     </mat-card>
 
@@ -141,7 +141,7 @@
           Wochentage
         </div>
         <div class="card-body">
-          <div echarts [options]="weekdayOptions()" style="height: 200px"></div>
+          <div echarts [options]="weekdayOptions()" style="height: 200px" aria-label="Diagramm: Wochentag-Verteilung"></div>
         </div>
       </mat-card>
 
@@ -151,7 +151,7 @@
           Tageszeit
         </div>
         <div class="card-body">
-          <div echarts [options]="timeOfDayOptions()" style="height: 200px"></div>
+          <div echarts [options]="timeOfDayOptions()" style="height: 200px" aria-label="Diagramm: Tageszeit-Verteilung"></div>
         </div>
       </mat-card>
     </div>
@@ -163,38 +163,32 @@
         E-Mail-Länge (Zeichen)
       </div>
       <div class="card-body">
-        <div echarts [options]="emailLengthOptions()" style="height: 200px"></div>
+        <div echarts [options]="emailLengthOptions()" style="height: 200px" aria-label="Diagramm: E-Mail-Länge"></div>
       </div>
     </mat-card>
 
-    <!-- ── Chart 5: Reply Times ── -->
-    <mat-card class="chart-card">
-      <div class="card-header">
-        <mat-icon>schedule</mat-icon>
-        Antwortzeiten
-      </div>
-      <div class="card-body">
-        <div class="chart-chips above">
-          <mat-chip>Ø {{ stats().avgReplyTimeHours }} h</mat-chip>
+    <!-- ── Charts 5+6: Reply Times + Thread Lengths ── -->
+    <div class="charts-row">
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>schedule</mat-icon>
+          Antwortzeiten
         </div>
-        <div echarts [options]="replyTimeOptions()" style="height: 200px"></div>
-      </div>
-    </mat-card>
+        <div class="card-body">
+          <div echarts [options]="replyTimeOptions()" style="height: 200px" aria-label="Diagramm: Antwortzeiten"></div>
+        </div>
+      </mat-card>
 
-    <!-- ── Chart 6: Thread Lengths ── -->
-    <mat-card class="chart-card">
-      <div class="card-header">
-        <mat-icon>forum</mat-icon>
-        Thread-Längen
-      </div>
-      <div class="card-body">
-        <div echarts [options]="threadLengthOptions()" style="height: 200px"></div>
-        <div class="chart-chips">
-          <mat-chip>Ø {{ stats().avgThreadLength }} Mails/Thread</mat-chip>
-          <mat-chip highlighted>Längster: „{{ stats().longestThread.subject }}" · {{ stats().longestThread.count }} Mails</mat-chip>
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>forum</mat-icon>
+          Thread-Längen
         </div>
-      </div>
-    </mat-card>
+        <div class="card-body">
+          <div echarts [options]="threadLengthOptions()" style="height: 200px" aria-label="Diagramm: Thread-Längen"></div>
+        </div>
+      </mat-card>
+    </div>
 
     <!-- ── Charts 7+8: Keywords + Attachments ── -->
     <div class="charts-row">
@@ -204,7 +198,7 @@
           Top-10-Keywords
         </div>
         <div class="card-body">
-          <div echarts [options]="keywordsOptions()" style="height: 260px"></div>
+          <div echarts [options]="keywordsOptions()" style="height: 260px" aria-label="Diagramm: Top-10-Keywords"></div>
         </div>
       </mat-card>
 
@@ -214,7 +208,10 @@
           Anhänge nach Absender
         </div>
         <div class="card-body">
-          <div echarts [options]="attachmentsOptions()" style="height: 260px"></div>
+          <div echarts [options]="attachmentsOptions()" style="height: 260px" aria-label="Diagramm: Anhänge nach Absender"></div>
+          <div class="chart-chips">
+            <mat-chip>Gesamt: {{ stats().attachmentStats.emailCount }} E-Mails mit Anhang</mat-chip>
+          </div>
         </div>
       </mat-card>
     </div>

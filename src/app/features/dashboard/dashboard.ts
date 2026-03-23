@@ -153,9 +153,8 @@ export class DashboardComponent {
 
     return {
       ...axisDefaults(),
-      tooltip: { trigger: 'axis', valueFormatter: (v: unknown) => `${v} Zeichen` },
+      tooltip: { trigger: 'axis', valueFormatter: (v) => `${v} Zeichen` },
       legend: { data: ['Franz', 'Johannes', 'Gesamt'], top: 0, textStyle: { fontSize: 11, color: COLOR_LABEL } },
-      grid: { left: 40, right: 16, top: 30, bottom: 30, containLabel: true },
       xAxis: { type: 'category', data: categories, axisLine: { lineStyle: { color: COLOR_GRID } }, axisLabel: axisLabel() },
       yAxis: { type: 'value', splitLine: { lineStyle: { color: COLOR_GRID } }, axisLabel: axisLabel() },
       series,
@@ -215,7 +214,7 @@ export class DashboardComponent {
       series: [
         {
           type: 'pie',
-          radius: ['45%', '75%'],
+          radius: ['40%', '70%'],
           data: [
             { value: s.franz, name: 'Franz', itemStyle: { color: COLOR_FRANZ } },
             { value: s.johannes, name: 'Johannes', itemStyle: { color: COLOR_JOHANNES } },

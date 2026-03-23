@@ -39,9 +39,14 @@
 
 ## In Arbeit
 
-### 2026-03-22 — Dashboard testen & verfeinern
-- [ ] Dashboard visuell prüfen (Light + Dark Mode, alle Charts)
-- [ ] Offene UI-Probleme beheben
+### 2026-03-23 — Dashboard Review & Polish
+- [x] Dashboard visuell geprüft (Light + Dark Mode, alle Charts) via Playwright
+- [x] Human-Review durchgeführt (Review 3): Timeline-Labels, Achsen, Legenden, Theme-Picker, Farben
+- [x] P2/P3-Bugs aus Agent-Review behoben: Donut-Radius, Donut-Chip, ARIA-Labels, Duplikate
+- [x] Thread-Definition korrigiert: nur Gruppen mit ≥2 E-Mails
+- [x] Tageszeit-Slots neu definiert: Vormittag/Nachmittag/Abend/Nacht
+- [x] Antwortzeiten + Thread-Längen nebeneinander, redundante Chips entfernt
+- [x] Repository bereinigt: .gitignore, verwaiste Dateien, Worktrees
 
 ---
 
@@ -49,7 +54,6 @@
 
 ### Dashboard (Restarbeiten)
 - [ ] Filter-Anbindung: „Mails anzeigen"-Button im Topics-Drill-Down setzt Topic-Filter im Store
-- [ ] Chart-Farben theme-aware machen (Palette wechselt → Johannes/Franz-Farben aus Primary/Tertiary)
 
 ### Mail-Ansicht
 - [ ] 3-Spalten-Layout mit angular-split (Filter | Liste | Detail)

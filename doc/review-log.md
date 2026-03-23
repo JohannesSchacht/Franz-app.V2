@@ -127,3 +127,49 @@ Der Reviewer identifizierte Punkte in drei Prioritätsstufen:
 - **`app-shell.html`:** Wortmarke `⇄`, Hover-Dropdown statt `mat-menu`.
 - **`app-shell.scss`:** `.theme-menu-host { position: relative }`, `.theme-panel { position: absolute; right: 0 }`.
 - **`doc/Spezification.md`:** Thread-Definition dokumentiert, Tageszeit-Slots aktualisiert.
+
+---
+
+## Review 4 — Dashboard-Implementierung (Agent Review)
+
+**Datum:** 2026-03-23
+**Reviewer:** Claude Opus 4.6 (Experte für Angular, TypeScript, ECharts)
+**Gegenstand:** `dashboard.ts`, `dashboard.html`, `dashboard.scss`, `mail.store.ts` (dashboardStats), `email.models.ts`
+**Fragestellung:** Korrektheit, Spec-Konformität, Angular Best Practices, ECharts-Konfiguration
+
+### Ergebnisse des Reviews
+
+#### Hohe Priorität (P1)
+
+| Punkt | Bewertung |
+|---|---|
+| **`longestThread`-Loop schließt Einzelmails nicht aus:** Könnte theoretisch eine Einzelmail als längsten Thread liefern. | **Nicht übernommen.** Bei 121 echten Threads mit ≥2 Mails kann eine Einzelmail (count=1) nie gewinnen. Kein reales Problem. |
+| **Tageszeit-Slots weichen von Spec ab:** Implementierung hat `Vormittag/Nachmittag/Abend/Nacht`, Spec hatte noch alte Einteilung. | **Spec angepasst** auf die neue, sinnvollere Einteilung der Implementierung. |
+| **Zeitraum-Kachel fehlt als eigenständige Kachel:** Spec listete „Zeitraum" als eigene Kachel, Implementierung zeigt ihn als Sub-Info der „E-Mails gesamt"-Kachel. | **Spec angepasst.** Zeitraum als Sub-Info ist die bewusste Design-Entscheidung. |
+
+#### Mittlere Priorität (P2)
+
+| Punkt | Bewertung |
+|---|---|
+| **Timeline-Serienreihenfolge:** Franz unten, Johannes oben — Spec sagte „Johannes zuerst". | **Spec präzisiert:** Franz unten, Johannes oben, konsistent mit Wortmarke. |
+| **`valueFormatter`-Typ `unknown`:** Zu defensiver Typ für ECharts-Tooltip-Formatter. | **Behoben.** Typ-Inferenz (`v`) genutzt — ECharts-interner Typ `OptionDataValue` ist nicht exportiert. |
+| **Donut-Radius `['45%','75%']` statt `['40%','70%']`:** Spec-Abweichung. | **Behoben.** |
+| **Donut-Loch zeigt keine Gesamtzahl:** Spec forderte zentrierten Label im Loch. | **Alternativ gelöst.** Stat-Chip unter dem Chart; Spec angepasst. ECharts-Loch-Label ist unverhältnismäßig komplex. |
+| **Methodenaufrufe in `@for`:** `topicMailCount()` / `subTopicMailCount()` als Template-Methoden. | **Nicht übernommen.** Bei OnPush und 6 Topics kein Performance-Problem. |
+| **Hardcodierte Chart-Farben:** Reagieren nicht auf Theme-Wechsel. | **Zurückgestellt** (bereits als Punkt D bekannt). Farben sehen in allen Themes gut aus. |
+
+#### Niedrige Priorität (P3)
+
+| Punkt | Bewertung |
+|---|---|
+| **`\n` in TIME_SLOTS-Labels:** Vermischt Daten und Darstellung. | **Nicht übernommen.** ECharts unterstützt `\n` explizit; 4 feste Werte rechtfertigen keinen Mehraufwand. |
+| **Hilfsfunktionen geben neue Objekte zurück.** | **Nicht übernommen.** Kein Problem — pure functions außerhalb der Klasse. |
+| **Doppeltes `grid` in `emailLengthOptions`.** | **Behoben.** Explizites `grid` entfernt (wurde von `axisDefaults()` bereits gesetzt). |
+| **`Threads &gt; 1` HTML-Entity.** | **Nicht übernommen.** Valides HTML, kein Handlungsbedarf. |
+| **Fehlende `aria-label` auf Chart-Containern.** | **Behoben.** Alle 8 Chart-Divs mit `aria-label` versehen. |
+| **`mat-accordion` als nackter Element-Selektor im SCSS.** | **Behoben.** Auf `.topics-col mat-accordion` geändert. |
+
+### Zusätzliche Änderungen (außerhalb Review)
+
+- Antwortzeiten und Thread-Längen nebeneinander gestellt (`charts-row`).
+- Redundante Chips (Ø Antwortzeit, Ø Thread-Länge, Längster Thread) aus Charts entfernt — Info steht in den Stat-Kacheln.
