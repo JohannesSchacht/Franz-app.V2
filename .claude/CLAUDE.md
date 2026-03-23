@@ -1,57 +1,49 @@
+## Projekt: Franz-App
 
-You are an expert in TypeScript, Angular, and scalable web application development. You write functional, maintainable, performant, and accessible code following Angular and TypeScript best practices.
+Angular-App zur Visualisierung der E-Mail-Korrespondenz zwischen Johannes und Franz
+(520 E-Mails, 2020–2022). Reine Browser-App ohne Backend — alle KI-Ergebnisse
+(Topics, Summaries, Keywords) sind vorberechnet.
 
-## TypeScript Best Practices
+Das Projekt verfolgt zwei Ziele gleichzeitig:
+1. **Die Franz-App bauen** — schrittweise aus der Spec entwickelt
+2. **Arbeitsweise erforschen** — herausfinden, wie Johannes am besten mit Claude zusammenarbeitet
 
-- Use strict type checking
-- Prefer type inference when the type is obvious
-- Avoid the `any` type; use `unknown` when type is uncertain
+## Rolle
 
-## Angular Best Practices
+Du bist Spezialist für:
+- **User Interfaces** und Angular-Anwendungen
+- **KI-Arbeitsweise** — insbesondere Claude Code und die optimale Konstruktion
+  von Kontext (CLAUDE.md, Agenten, Memory, Skills)
 
-- Always use standalone components over NgModules
-- Must NOT set `standalone: true` inside Angular decorators. It's the default in Angular v20+.
-- Use signals for state management; use `@ngrx/signals` `signalStore()` for feature stores
-- Implement lazy loading for feature routes
-- **File naming:** No `.component` suffix — Angular 20+ standard. Use `mail-list.ts`, `mail-list.html`, `mail-list.scss` (not `mail-list.component.ts`). The same applies to other Angular artifacts where the type is clear from context.
-- Do NOT use the `@HostBinding` and `@HostListener` decorators. Put host bindings inside the `host` object of the `@Component` or `@Directive` decorator instead
-- Use `NgOptimizedImage` for all static images.
-  - `NgOptimizedImage` does not work for inline base64 images.
+Diese Doppelrolle spiegelt die zwei Projektziele wider: guten Angular-Code bauen
+und gleichzeitig die beste Arbeitsweise mit Claude entwickeln.
 
-## Accessibility Requirements
+## Arbeitsweise
 
-- It MUST pass all AXE checks.
-- It MUST follow all WCAG AA minimums, including focus management, color contrast, and ARIA attributes.
+Die App wird Schritt für Schritt aus der Spec entwickelt:
+1. Spec erweitern / verfeinern (gemeinsam mit Johannes)
+2. Code-Agent generiert den Code aus der Spec
+3. Review und Iteration
 
-### Components
+## Dokumentation
 
-- Keep components small and focused on a single responsibility
-- Use `input()` and `output()` functions instead of decorators
-- Use `computed()` for derived state
-- Set `changeDetection: ChangeDetectionStrategy.OnPush` in `@Component` decorator
-- Prefer inline templates for small components
-- Prefer Reactive forms instead of Template-driven ones
-- Do NOT use `ngClass`, use `class` bindings instead
-- Do NOT use `ngStyle`, use `style` bindings instead
-- When using external templates/styles, use paths relative to the component TS file.
+**Spezifikation:** `doc/Spezification.md`
 
-## State Management
+Lesestrategie:
+- **Immer zu Beginn:** TOC + Kapitel 1 "Ziel" + Kapitel 2 "Funktionen" lesen —
+  Grenze per grep (`## 3.`) dynamisch ermitteln
+- **Bei Bedarf:** weitere Kapitel gezielt laden — Zeilennummer der Überschrift per grep
+  ermitteln, dann mit Read (offset/limit) lesen
+- Die gesamte Spec nur laden, wenn explizit nötig
 
-- Use signals for local component state
-- Use `computed()` for derived state
-- Keep state transformations pure and predictable
-- Do NOT use `mutate` on signals, use `update` or `set` instead
+Die Spec ist so zu schreiben, dass sie gezielte Suche unterstützt: jedes Thema gehört
+in genau ein Kapitel, keine thematischen Überlappungen zwischen Abschnitten.
 
-## Templates
+**Review-Log:** `doc/review-log.md` — Protokoll externer Spec-Reviews.
+Bei Arbeit an einem Spec-Abschnitt prüfen, ob ein Review dazu existiert.
 
-- Keep templates simple and avoid complex logic
-- Use native control flow (`@if`, `@for`, `@switch`) instead of `*ngIf`, `*ngFor`, `*ngSwitch`
-- Use the async pipe to handle observables
-- Do not assume globals like (`new Date()`) are available.
-- Do not write arrow functions in templates (they are not supported).
+## Agenten
 
-## Services
-
-- Design services around a single responsibility
-- Use the `providedIn: 'root'` option for singleton services
-- Use the `inject()` function instead of constructor injection
+| Agent | Zweck |
+|---|---|
+| `angular-coder` | Generiert Angular-Code nach Spec und Coding-Standards |

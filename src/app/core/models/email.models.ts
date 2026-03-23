@@ -120,6 +120,51 @@ export interface FilterStats {
 }
 
 // ---------------------------------------------------------------------------
+// Dashboard statistics
+// ---------------------------------------------------------------------------
+
+export interface SenderSplit {
+  johannes: number;
+  franz: number;
+}
+
+export interface EmailLengthStats {
+  min: number;
+  max: number;
+  avg: number;
+}
+
+export interface DashboardStats {
+  // Überblick-Kacheln
+  totalEmails: number;
+  dateRange: { from: string; to: string; months: number };
+  bySender: SenderSplit;
+  threadCount: number;
+  topicCount: { main: number; sub: number };
+  attachmentStats: { emailCount: number; fileCount: number; bySender: SenderSplit };
+  longestGapDays: number;
+  busiestMonth: { label: string; count: number };
+  noSubjectCount: number;
+
+  // Charts
+  emailsPerMonth: { month: string; johannes: number; franz: number }[];
+  byWeekday: { day: string; johannes: number; franz: number }[];
+  byTimeOfDay: { slot: string; johannes: number; franz: number }[];
+  emailLength: { sender: 'johannes' | 'franz' | 'all'; stats: EmailLengthStats }[];
+  replyTimeDistribution: { bucket: string; count: number }[];
+  avgReplyTimeHours: number;
+  threadLengthDistribution: { length: number; count: number }[];
+  avgThreadLength: number;
+  longestThread: { subject: string; count: number };
+  topKeywords: { keyword: string; count: number }[];
+  attachmentsBySender: SenderSplit;
+
+  // Topic counts
+  topicEmailCounts: Record<string, number>;
+  subTopicEmailCounts: Record<string, number>;
+}
+
+// ---------------------------------------------------------------------------
 // Sender mapping
 // ---------------------------------------------------------------------------
 

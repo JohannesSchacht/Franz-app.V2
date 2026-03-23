@@ -47,6 +47,9 @@ Thumbs.db
 
 # Local Claude Code settings (personal overrides, not for team)
 .claude/settings.local.json
+
+# MCP server configuration (local paths, not for team)
+.mcp.json
 .claude/worktrees/
 
 # Windows crash dumps
