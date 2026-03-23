@@ -4,7 +4,7 @@
 
 1. [Ziel der Anwendung](#1-ziel-der-anwendung)
 2. [Funktionen](#2-funktionen)
-3. [Datenbasis](#3-datenbasis)
+3. [Datenbasis](#3-datenbasis) — JSON-Dateien: `all-emails.json`, `topics.json`, `summaries.json`, `keywords.json`, `user-annotations.json`
    - [3.1 Dateien](#31-dateien)
    - [3.2 Hinweise](#32-hinweise)
    - [3.3 Vorberechnungs-Pipeline](#33-vorberechnungs-pipeline)
@@ -18,6 +18,14 @@
    - [8.3 Signal Store — MailDataService](#83-signal-store--maildataservice)
    - [8.4 FilterState](#84-filterstate)
    - [8.5 Computed Signals](#85-computed-signals)
+9. [Testing](#9-testing)
+10. [Dashboard](#10-dashboard)
+    - [10.1 Layout](#101-layout)
+    - [10.2 Statistiken — Überblick-Karten](#102-statistiken--überblick-karten)
+    - [10.3 Statistiken — Charts](#103-statistiken--charts)
+    - [10.4 Topics-Drill-Down](#104-topics-drill-down)
+    - [10.5 DashboardStats — Computed Signal](#105-dashboardstats--computed-signal)
+    - [10.6 Dependencies](#106-dependencies)
 
 ---
 
@@ -348,7 +356,8 @@ Die Mail-Ansicht besteht aus drei Spalten, die mit `angular-split` implementiert
 
 ### 6.4 Dashboard und Settings
 
-Dashboard und Settings sind einfache Vollseiten ohne Spalten-Layout.
+Dashboard und Settings sind Vollseiten ohne das 3-Spalten-Layout der Mail-Ansicht.
+Das Dashboard-Layout ist zweispaltig (Statistiken links, Topics rechts) — Details in Kapitel 10.
 
 ---
 
@@ -714,3 +723,218 @@ await store.loadAll();
 vi.spyOn(Storage.prototype, 'getItem').mockReturnValue(null);
 vi.spyOn(Storage.prototype, 'setItem');
 ```
+
+---
+
+## 10. Dashboard
+
+### 10.1 Layout
+
+Das Dashboard ist zweispaltig:
+
+```
+┌──────────────────────────────────────┬──────────────────────┐
+│                                      │                      │
+│   Statistiken (≈ 65 %)              │   Topics (≈ 35 %)    │
+│   – Überblick-Karten                 │   – Drill-Down       │
+│   – Charts                           │                      │
+│                                      │                      │
+└──────────────────────────────────────┴──────────────────────┘
+```
+
+Auf kleinen Bildschirmen (< `md`-Breakpoint) stapeln sich die Spalten vertikal
+(Statistiken oben, Topics unten).
+
+Die Spalten sind **nicht** per Drag-Handle anpassbar — feste Proportionen genügen.
+
+Die rechte Topics-Spalte scrollt mit dem Inhalt (kein `position: sticky`).
+
+---
+
+### 10.2 Statistiken — Überblick-Karten
+
+Ein responsives Grid (3 Spalten auf Desktop, 2 auf Tablet, 1 auf Mobile) aus
+`mat-card`-Kacheln, jeweils mit Icon, Bezeichnung und Wert(en):
+
+| Kachel | Inhalt |
+|---|---|
+| **E-Mails gesamt** | 520 |
+| **Zeitraum** | „17. Apr 2020 – 30. Okt 2022 (30 Monate)" |
+| **Absender** | Johannes: N · Franz: M |
+| **Threads** | Anzahl Threads mit ≥2 E-Mails (Einzelmails ohne Antwort zählen nicht als Thread) |
+| **Topics** | „6 Hauptthemen · N Unterthemen" |
+| **Anhänge** | N E-Mails mit Anhang · M Dateien gesamt |
+| **Längste Pause** | N Tage zwischen zwei E-Mails |
+| **Aktivster Monat** | Monatsname + Anzahl E-Mails |
+| **Ohne Betreff** | N E-Mails |
+
+---
+
+### 10.3 Statistiken — Charts
+
+Alle Charts werden mit **ngx-echarts** (Apache ECharts) umgesetzt.
+Jeder Chart ist in eine `mat-card` eingebettet, mit Titel in der `mat-card-header`.
+
+Die Farben für Johannes und Franz folgen den aktiven Theme-Paletten-Farben
+(Primary und Secondary / Accent), damit die Charts beim Theme-Wechsel konsistent bleiben.
+
+#### 10.3.1 Timeline: E-Mails pro Monat
+
+- Typ: Gestapeltes Balkendiagramm (`bar`, `stack`)
+- X-Achse: Monate (Apr 2020 – Okt 2022), gedreht wenn nötig
+- Y-Achse: Anzahl E-Mails
+- Serien: Johannes (Farbe 1), Franz (Farbe 2)
+- Tooltip: Monatsname, Anzahl je Absender, Gesamt
+- Label: Gesamtsumme je Monat **über** dem gestapelten Balken (position `'top'` auf der obersten Serie)
+
+#### 10.3.2 Wochentag-Verteilung
+
+- Typ: Gruppiertes Balkendiagramm (`bar`, nebeneinander)
+- X-Achse: Mo · Di · Mi · Do · Fr · Sa · So
+- Y-Achse: Anzahl E-Mails
+- Serien: Johannes, Franz
+
+#### 10.3.3 Tageszeit-Verteilung
+
+- Typ: Gruppiertes Balkendiagramm
+- X-Achse: Nacht (0–6 h) · Morgen (6–12 h) · Nachmittag (12–18 h) · Abend (18–24 h)
+- Y-Achse: Anzahl E-Mails
+- Serien: Johannes, Franz
+
+#### 10.3.4 E-Mail-Länge
+
+- Typ: Gruppiertes Balkendiagramm
+- X-Achse: Minimum · Durchschnitt · Maximum
+- Y-Achse: Zeichenanzahl
+- Serien: Johannes, Franz, Gesamt
+- Tooltip: exakter Wert
+
+#### 10.3.5 Antwortzeiten
+
+- Typ: Balkendiagramm (Histogramm)
+- Buckets: < 1 h · 1–6 h · 6–24 h · 1–3 Tage · 3–7 Tage · > 7 Tage
+- Y-Achse: Anzahl Antworten
+- Einzeilig darüber: Ø Antwortzeit als Stat-Chip (z. B. „Ø 18,4 h")
+- Nur E-Mails innerhalb desselben Threads werden als „Antwort" gewertet.
+
+#### 10.3.6 Thread-Längen-Verteilung
+
+- Typ: Balkendiagramm
+- X-Achse: 1 Mail · 2 Mails · 3 Mails · … (bis zum Maximum)
+- Y-Achse: Anzahl Threads
+- Stat-Chips darunter: Ø Thread-Länge, längster Thread (Betreff + Anzahl)
+
+#### 10.3.7 Top-10-Keywords
+
+- Typ: Horizontales Balkendiagramm
+- Y-Achse (links): Keyword
+- X-Achse: Anzahl E-Mails, in denen das Keyword vorkommt
+- Sortierung: absteigend nach Häufigkeit
+- Datenquelle: `keywords.json` (bereits vorberechnet, kein erneutes Zählen nötig)
+
+#### 10.3.8 Anhänge nach Absender
+
+- Typ: Donut-Chart (`pie`, `radius: ['40%', '70%']`)
+- Segmente: Johannes, Franz
+- Tooltip: Anzahl E-Mails mit Anhang
+- Zentrierter Label: Gesamtanzahl
+
+---
+
+### 10.4 Topics-Drill-Down
+
+Die rechte Spalte zeigt alle 6 Hauptthemen als `mat-accordion` mit
+`multi="true"` (mehrere Panels gleichzeitig offen).
+
+**Panel-Header (`mat-expansion-panel-header`):**
+- Topic-Name (fett)
+- `mat-chip` mit Anzahl E-Mails, die diesem Hauptthema zugeordnet sind
+
+**Panel-Body:**
+- Beschreibung des Hauptthemas (kursiv, gedämpfte Farbe)
+- `mat-list` der Subtopics — je Subtopic ein `mat-list-item`:
+  - Subtopic-Name (fett) + `mat-chip` mit Anzahl E-Mails
+  - Kurzbeschreibung des Subtopics (eine Zeile, gedämpft)
+  - Link-Button „Mails anzeigen" → navigiert zu `/mails`
+    (Filter-Anbindung folgt später; vorerst einfacher Router-Link)
+
+---
+
+### 10.5 DashboardStats — Computed Signal
+
+Ein neues Computed Signal `dashboardStats` wird in `withComputed()` des `MailStore` ergänzt.
+
+```ts
+interface SenderSplit {
+  johannes: number;
+  franz:    number;
+}
+
+interface EmailLengthStats {
+  min: number;
+  max: number;
+  avg: number;
+}
+
+interface DashboardStats {
+  // Überblick
+  totalEmails:       number;
+  dateRange:         { from: string; to: string; months: number };
+  bySender:          SenderSplit;                  // Anzahl E-Mails
+  threadCount:       number;
+  topicCount:        { main: number; sub: number };
+  attachmentStats:   { emailCount: number; fileCount: number; bySender: SenderSplit };
+  longestGapDays:    number;
+  busiestMonth:      { label: string; count: number };  // label z.B. "Mai 2021"
+  noSubjectCount:    number;
+
+  // Charts
+  emailsPerMonth:          { month: string; johannes: number; franz: number }[];
+  byWeekday:               { day: string; johannes: number; franz: number }[];
+  byTimeOfDay:             { slot: string; johannes: number; franz: number }[];
+  emailLength:             { sender: 'johannes' | 'franz' | 'all'; stats: EmailLengthStats }[];
+  replyTimeDistribution:   { bucket: string; count: number }[];
+  avgReplyTimeHours:       number;
+  threadLengthDistribution: { length: number; count: number }[];
+  avgThreadLength:         number;
+  longestThread:           { subject: string; count: number };
+  topKeywords:             { keyword: string; count: number }[];  // Top 10
+}
+
+const dashboardStats = computed((): DashboardStats => {
+  const emails = store.enrichedEmails();
+  const keywords = store.keywords();
+  // ... Berechnungen ...
+});
+```
+
+**Absender-Erkennung:** `from`-Adresse enthält „johannes" → Johannes, sonst Franz.
+Die genauen E-Mail-Adressen sind in den Daten fix; keine Konfiguration nötig.
+
+**Monat-Label:** ISO-String `"2021-05"` → `"Mai 2021"` (formatiert mit `Intl.DateTimeFormat`).
+
+---
+
+### 10.6 Dependencies
+
+```json
+"echarts":     "^5.6.0",
+"ngx-echarts": "^19.0.0"
+```
+
+`ngx-echarts` v19 unterstützt Angular 19+ und ist kompatibel mit Angular 21.
+
+Import in `app.config.ts`:
+```ts
+import { provideEcharts } from 'ngx-echarts';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    // ...bestehende Provider...
+    provideEcharts(),
+  ]
+};
+```
+
+Der `NgxEchartsDirective` wird in der Dashboard-Komponente direkt importiert
+(kein Modul-Import nötig — standalone).

@@ -1,0 +1,58 @@
+<mat-toolbar color="primary">
+  <span class="app-title">Franz ⇄ Johannes</span>
+
+  <nav class="nav-links">
+    <a mat-button routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+    <a mat-button routerLink="/mails" routerLinkActive="active-link">Mails</a>
+  </nav>
+
+  <span class="spacer"></span>
+
+  <div class="theme-menu-host"
+       (mouseenter)="themeMenuOpen.set(true)"
+       (mouseleave)="themeMenuOpen.set(false)">
+    <button mat-icon-button aria-label="Theme wechseln" class="theme-trigger-btn">
+      <span class="theme-trigger-indicator" [style.background-color]="activePaletteColor()">
+        <mat-icon class="theme-trigger-icon">{{ activeSchemeIcon() }}</mat-icon>
+      </span>
+    </button>
+
+    @if (themeMenuOpen()) {
+    <div class="theme-panel">
+      <span class="theme-panel-label">THEME</span>
+
+      <div class="theme-panel-row">
+        <div class="scheme-group">
+          <button class="scheme-btn" [class.active]="themeService.colorScheme() === 'light'" [attr.aria-pressed]="themeService.colorScheme() === 'light'" aria-label="Helles Farbschema" (click)="setColorScheme('light')">
+            <mat-icon>light_mode</mat-icon>
+          </button>
+          <button class="scheme-btn" [class.active]="themeService.colorScheme() === 'dark'" [attr.aria-pressed]="themeService.colorScheme() === 'dark'" aria-label="Dunkles Farbschema" (click)="setColorScheme('dark')">
+            <mat-icon>dark_mode</mat-icon>
+          </button>
+          <button class="scheme-btn" [class.active]="themeService.colorScheme() === 'system'" [attr.aria-pressed]="themeService.colorScheme() === 'system'" aria-label="System-Farbschema" (click)="setColorScheme('system')">
+            <mat-icon>brightness_auto</mat-icon>
+          </button>
+        </div>
+
+        <div class="theme-panel-divider"></div>
+
+        <div class="palette-group">
+          @for (p of paletteOptions; track p.value) {
+          <button class="palette-btn" [class.active]="themeService.palette() === p.value" [attr.aria-pressed]="themeService.palette() === p.value" [attr.aria-label]="p.label" [style.--palette-color]="p.color" (click)="setPalette(p.value)">
+            <span class="palette-dot"></span>
+          </button>
+          }
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+</mat-toolbar>
+
+@if (showProgressBar()) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+
+<main class="shell-content">
+  <router-outlet />
+</main>

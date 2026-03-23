@@ -1,0 +1,269 @@
+@if (stats().totalEmails > 0) {
+<div class="dashboard-layout">
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- LEFT COLUMN — Statistics & Charts                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="stats-col">
+
+    <!-- ── Stat Cards ── -->
+    <div class="stat-grid">
+
+      <!-- E-Mails gesamt -->
+      <mat-card class="stat-card">
+        <div class="stat-icon blue">
+          <mat-icon>mail</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">E-Mails gesamt</div>
+          <div class="stat-value">{{ stats().totalEmails }}</div>
+          <div class="stat-sub">{{ dateRangeLabel() }}</div>
+        </div>
+      </mat-card>
+
+      <!-- Absender -->
+      <mat-card class="stat-card">
+        <div class="stat-icon orange">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Absender</div>
+          <div class="stat-value">{{ stats().bySender.franz }} · {{ stats().bySender.johannes }}</div>
+          <div class="stat-sub">
+            <span class="sender-franz">Franz</span> ·
+            <span class="sender-johannes">Johannes</span>
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Threads -->
+      <mat-card class="stat-card">
+        <div class="stat-icon teal">
+          <mat-icon>forum</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Threads &gt; 1</div>
+          <div class="stat-value">{{ stats().threadCount }}</div>
+          <div class="stat-sub">Ø {{ stats().avgThreadLength }} Mails pro Thread</div>
+        </div>
+      </mat-card>
+
+      <!-- Topics -->
+      <mat-card class="stat-card">
+        <div class="stat-icon purple">
+          <mat-icon>label</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Topics</div>
+          <div class="stat-value">{{ stats().topicCount.main }} · {{ stats().topicCount.sub }}</div>
+          <div class="stat-sub">Hauptthemen · Unterthemen</div>
+        </div>
+      </mat-card>
+
+      <!-- Anhänge -->
+      <mat-card class="stat-card">
+        <div class="stat-icon green">
+          <mat-icon>attach_file</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Anhänge</div>
+          <div class="stat-value">{{ stats().attachmentStats.emailCount }}</div>
+          <div class="stat-sub">E-Mails mit Anhang · {{ stats().attachmentStats.fileCount }} Dateien</div>
+        </div>
+      </mat-card>
+
+      <!-- Aktivster Monat -->
+      <mat-card class="stat-card">
+        <div class="stat-icon indigo">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Aktivster Monat</div>
+          <div class="stat-value">{{ stats().busiestMonth.label }}</div>
+          <div class="stat-sub">{{ stats().busiestMonth.count }} E-Mails</div>
+        </div>
+      </mat-card>
+
+      <!-- Längste Pause -->
+      <mat-card class="stat-card">
+        <div class="stat-icon red">
+          <mat-icon>hourglass_empty</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Längste Pause</div>
+          <div class="stat-value">{{ stats().longestGapDays }} Tage</div>
+          <div class="stat-sub">zwischen zwei E-Mails</div>
+        </div>
+      </mat-card>
+
+      <!-- Ø Antwortzeit -->
+      <mat-card class="stat-card">
+        <div class="stat-icon amber">
+          <mat-icon>timer</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Ø Antwortzeit</div>
+          <div class="stat-value">{{ stats().avgReplyTimeHours }} h</div>
+          <div class="stat-sub">innerhalb von Threads</div>
+        </div>
+      </mat-card>
+
+      <!-- Ohne Betreff -->
+      <mat-card class="stat-card">
+        <div class="stat-icon grey">
+          <mat-icon>subject</mat-icon>
+        </div>
+        <div class="stat-info">
+          <div class="stat-label">Ohne Betreff</div>
+          <div class="stat-value">{{ stats().noSubjectCount }}</div>
+          <div class="stat-sub">{{ noSubjectPercent() }} % aller E-Mails</div>
+        </div>
+      </mat-card>
+
+    </div>
+
+    <!-- ── Chart 1: Timeline ── -->
+    <mat-card class="chart-card">
+      <div class="card-header">
+        <mat-icon>bar_chart</mat-icon>
+        E-Mails pro Monat
+      </div>
+      <div class="card-body">
+        <div echarts [options]="timelineOptions()" style="height: 300px"></div>
+      </div>
+    </mat-card>
+
+    <!-- ── Charts 2+3: Weekday + Time of Day ── -->
+    <div class="charts-row">
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>calendar_today</mat-icon>
+          Wochentage
+        </div>
+        <div class="card-body">
+          <div echarts [options]="weekdayOptions()" style="height: 200px"></div>
+        </div>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>wb_sunny</mat-icon>
+          Tageszeit
+        </div>
+        <div class="card-body">
+          <div echarts [options]="timeOfDayOptions()" style="height: 200px"></div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- ── Chart 4: Email Length ── -->
+    <mat-card class="chart-card">
+      <div class="card-header">
+        <mat-icon>format_size</mat-icon>
+        E-Mail-Länge (Zeichen)
+      </div>
+      <div class="card-body">
+        <div echarts [options]="emailLengthOptions()" style="height: 200px"></div>
+      </div>
+    </mat-card>
+
+    <!-- ── Chart 5: Reply Times ── -->
+    <mat-card class="chart-card">
+      <div class="card-header">
+        <mat-icon>schedule</mat-icon>
+        Antwortzeiten
+      </div>
+      <div class="card-body">
+        <div class="chart-chips above">
+          <mat-chip>Ø {{ stats().avgReplyTimeHours }} h</mat-chip>
+        </div>
+        <div echarts [options]="replyTimeOptions()" style="height: 200px"></div>
+      </div>
+    </mat-card>
+
+    <!-- ── Chart 6: Thread Lengths ── -->
+    <mat-card class="chart-card">
+      <div class="card-header">
+        <mat-icon>forum</mat-icon>
+        Thread-Längen
+      </div>
+      <div class="card-body">
+        <div echarts [options]="threadLengthOptions()" style="height: 200px"></div>
+        <div class="chart-chips">
+          <mat-chip>Ø {{ stats().avgThreadLength }} Mails/Thread</mat-chip>
+          <mat-chip highlighted>Längster: „{{ stats().longestThread.subject }}" · {{ stats().longestThread.count }} Mails</mat-chip>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ── Charts 7+8: Keywords + Attachments ── -->
+    <div class="charts-row">
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>key</mat-icon>
+          Top-10-Keywords
+        </div>
+        <div class="card-body">
+          <div echarts [options]="keywordsOptions()" style="height: 260px"></div>
+        </div>
+      </mat-card>
+
+      <mat-card class="chart-card">
+        <div class="card-header">
+          <mat-icon>pie_chart</mat-icon>
+          Anhänge nach Absender
+        </div>
+        <div class="card-body">
+          <div echarts [options]="attachmentsOptions()" style="height: 260px"></div>
+        </div>
+      </mat-card>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <!-- RIGHT COLUMN — Topics Drill-Down                                       -->
+  <!-- ═══════════════════════════════════════════════════════════════════════ -->
+  <div class="topics-col">
+    <div class="topics-header">
+      <mat-icon>label</mat-icon>
+      Topics &amp; Unterthemen
+    </div>
+
+    <mat-accordion [multi]="true">
+      @for (topic of topicHierarchy(); track topic.id) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <div class="panel-header-content">
+                <span class="panel-number">{{ topic.id }}</span>
+                <span class="panel-title">{{ topic.name }}</span>
+                <mat-chip>{{ topicMailCount(topic.id) }} Mails</mat-chip>
+              </div>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          <p class="panel-desc">{{ topic.description }}</p>
+
+          <div class="subtopic-list">
+            @for (sub of topic.subTopics; track sub.id) {
+              <div class="subtopic-item">
+                <div class="subtopic-head">
+                  <span class="subtopic-name">{{ sub.id }} {{ sub.name }}</span>
+                  <mat-chip>{{ subTopicMailCount(sub.id) }}</mat-chip>
+                </div>
+                <p class="subtopic-desc">{{ sub.description }}</p>
+                <button mat-button color="primary" (click)="navigateToMails(sub.id)">
+                  <mat-icon>arrow_forward</mat-icon>
+                  Mails anzeigen
+                </button>
+              </div>
+            }
+          </div>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  </div>
+
+</div>
+}

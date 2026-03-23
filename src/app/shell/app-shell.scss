@@ -1,0 +1,198 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+mat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-title {
+  font-weight: 500;
+  margin-right: 16px;
+  white-space: nowrap;
+  color: var(--mat-sys-primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+
+.active-link {
+  font-weight: bold;
+  opacity: 1;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+mat-progress-bar {
+  flex-shrink: 0;
+}
+
+.shell-content {
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+// ── Theme Trigger Button (toolbar) ──
+
+.theme-trigger-btn {
+  position: relative;
+}
+
+.theme-trigger-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  transition: background-color 200ms;
+}
+
+.theme-trigger-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  color: #fff;
+}
+
+// ── Theme Menu Host (hover wrapper) ──
+
+.theme-menu-host {
+  position: relative;
+}
+
+// ── Theme Panel ──
+
+.theme-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 1000;
+  padding: 12px;
+  min-width: 260px;
+  background: var(--mat-sys-surface-container);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.theme-panel-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mat-sys-on-surface-variant, #666);
+  margin-bottom: 10px;
+}
+
+.theme-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.scheme-group,
+.palette-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+// ── Scheme Buttons (light / dark / system) ──
+
+.scheme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  color: var(--mat-sys-on-surface, #333);
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+
+  &:hover {
+    background-color: var(--mat-sys-surface-variant, rgba(0, 0, 0, 0.08));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary, #1565c0);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    background-color: var(--mat-sys-surface-variant, rgba(0, 0, 0, 0.12));
+    border-color: var(--mat-sys-outline, #888);
+  }
+
+  mat-icon {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// ── Vertical Divider ──
+
+.theme-panel-divider {
+  width: 1px;
+  height: 32px;
+  background-color: var(--mat-sys-outline-variant, #ccc);
+  flex-shrink: 0;
+}
+
+// ── Palette Circle Buttons ──
+
+.palette-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 150ms;
+
+  &:hover {
+    border-color: var(--palette-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--mat-sys-primary, #1565c0);
+    outline-offset: 2px;
+  }
+
+  &.active {
+    border-color: var(--palette-color);
+
+    .palette-dot {
+      box-shadow:
+        0 0 0 2px #fff,
+        0 0 0 4px var(--palette-color);
+    }
+  }
+}
+
+.palette-dot {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--palette-color);
+  transition: box-shadow 150ms;
+}

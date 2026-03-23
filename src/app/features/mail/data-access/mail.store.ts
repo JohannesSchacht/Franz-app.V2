@@ -2,14 +2,18 @@ import { computed } from '@angular/core';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 
 import {
+  DashboardStats,
   defaultFilter,
   Email,
+  EmailLengthStats,
   EmailSummary,
   EmailTopics,
   EnrichedEmail,
   FilterState,
   FilterStats,
   Keyword,
+  SENDER_MAP,
+  SenderSplit,
   Thread,
   TopicCategory,
   UserAnnotation,
@@ -194,12 +198,289 @@ export const MailStore = signalStore(
       matched: filteredEmails().length,
     }));
 
+    const dashboardStats = computed<DashboardStats>(() => {
+      const emails = _enrichedEmails();
+      const kws = state.keywords();
+      const hierarchy = state.topicHierarchy();
+
+      if (emails.length === 0) {
+        return {
+          totalEmails: 0,
+          dateRange: { from: '', to: '', months: 0 },
+          bySender: { johannes: 0, franz: 0 },
+          threadCount: 0,
+          topicCount: { main: 0, sub: 0 },
+          attachmentStats: { emailCount: 0, fileCount: 0, bySender: { johannes: 0, franz: 0 } },
+          longestGapDays: 0,
+          busiestMonth: { label: '', count: 0 },
+          noSubjectCount: 0,
+          emailsPerMonth: [],
+          byWeekday: [],
+          byTimeOfDay: [],
+          emailLength: [],
+          replyTimeDistribution: [],
+          avgReplyTimeHours: 0,
+          threadLengthDistribution: [],
+          avgThreadLength: 0,
+          longestThread: { subject: '', count: 0 },
+          topKeywords: [],
+          attachmentsBySender: { johannes: 0, franz: 0 },
+          topicEmailCounts: {},
+          subTopicEmailCounts: {},
+        };
+      }
+
+      // --- Sender split helper ---
+      const bySender: SenderSplit = { johannes: 0, franz: 0 };
+      for (const e of emails) {
+        const sender = SENDER_MAP[e.from];
+        if (sender) bySender[sender]++;
+      }
+
+      // --- Sort chronologically ---
+      const sorted = [...emails].sort((a, b) => a.date.localeCompare(b.date));
+
+      // --- Date range ---
+      const fromDate = sorted[0].date;
+      const toDate = sorted[sorted.length - 1].date;
+      const fromD = new Date(fromDate);
+      const toD = new Date(toDate);
+      const months = (toD.getFullYear() - fromD.getFullYear()) * 12 + (toD.getMonth() - fromD.getMonth()) + 1;
+
+      // --- Threads (from all emails, not filtered) ---
+      const threadMap = new Map<string, EnrichedEmail[]>();
+      for (const e of sorted) {
+        const existing = threadMap.get(e.threadId);
+        if (existing) existing.push(e);
+        else threadMap.set(e.threadId, [e]);
+      }
+
+      // --- Topic counts ---
+      const mainCount = hierarchy.length;
+      let subCount = 0;
+      for (const cat of hierarchy) {
+        subCount += cat.subTopics.length;
+      }
+
+      // --- Attachments ---
+      const attachmentBySender: SenderSplit = { johannes: 0, franz: 0 };
+      let emailsWithAttachment = 0;
+      let totalFiles = 0;
+      for (const e of emails) {
+        if (e.attachments.length > 0) {
+          emailsWithAttachment++;
+          totalFiles += e.attachments.length;
+          const sender = SENDER_MAP[e.from];
+          if (sender) attachmentBySender[sender]++;
+        }
+      }
+
+      // --- Longest gap ---
+      let longestGapDays = 0;
+      for (let i = 1; i < sorted.length; i++) {
+        const diff = new Date(sorted[i].date).getTime() - new Date(sorted[i - 1].date).getTime();
+        const days = diff / (1000 * 60 * 60 * 24);
+        if (days > longestGapDays) longestGapDays = days;
+      }
+      longestGapDays = Math.round(longestGapDays);
+
+      // --- Emails per month ---
+      const monthMap = new Map<string, { johannes: number; franz: number }>();
+      for (const e of sorted) {
+        const key = e.date.slice(0, 7); // "YYYY-MM"
+        const entry = monthMap.get(key) ?? { johannes: 0, franz: 0 };
+        const sender = SENDER_MAP[e.from];
+        if (sender) entry[sender]++;
+        monthMap.set(key, entry);
+      }
+
+      const emailsPerMonth = Array.from(monthMap.entries())
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([month, counts]) => ({ month, ...counts }));
+
+      // --- Busiest month ---
+      let busiestMonth = { label: '', count: 0 };
+      for (const entry of emailsPerMonth) {
+        const total = entry.johannes + entry.franz;
+        if (total > busiestMonth.count) {
+          const [y, m] = entry.month.split('-');
+          const d = new Date(parseInt(y, 10), parseInt(m, 10) - 1);
+          const label = new Intl.DateTimeFormat('de', { month: 'short', year: '2-digit' }).format(d);
+          busiestMonth = { label, count: total };
+        }
+      }
+
+      // --- No subject ---
+      let noSubjectCount = 0;
+      for (const e of emails) {
+        if (!e.subject || e.subject.trim() === '') noSubjectCount++;
+      }
+
+      // --- By weekday ---
+      const WEEKDAY_NAMES = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+      const weekdayData: { day: string; johannes: number; franz: number }[] =
+        WEEKDAY_NAMES.map(day => ({ day, johannes: 0, franz: 0 }));
+      for (const e of emails) {
+        const jsDay = new Date(e.date).getDay(); // 0=So, 1=Mo, ..., 6=Sa
+        const idx = jsDay === 0 ? 6 : jsDay - 1; // Mo=0, ..., So=6
+        const sender = SENDER_MAP[e.from];
+        if (sender) weekdayData[idx][sender]++;
+      }
+
+      // --- By time of day ---
+      const TIME_SLOTS = ['Vormittag\n06–12', 'Nachmittag\n12–18', 'Abend\n18–22', 'Nacht\n22–06'];
+      const timeData: { slot: string; johannes: number; franz: number }[] =
+        TIME_SLOTS.map(slot => ({ slot, johannes: 0, franz: 0 }));
+      const timeSlotIndex = (hour: number): number => {
+        if (hour >= 6 && hour < 12) return 0;   // Vormittag
+        if (hour >= 12 && hour < 18) return 1;  // Nachmittag
+        if (hour >= 18 && hour < 22) return 2;  // Abend
+        return 3;                                // Nacht (22–06)
+      };
+      for (const e of emails) {
+        const hour = new Date(e.date).getHours();
+        const idx = timeSlotIndex(hour);
+        const sender = SENDER_MAP[e.from];
+        if (sender) timeData[idx][sender]++;
+      }
+
+      // --- Email length ---
+      const lengthBySender: Record<string, number[]> = { johannes: [], franz: [], all: [] };
+      for (const e of emails) {
+        const len = e.body.length;
+        const sender = SENDER_MAP[e.from];
+        if (sender) lengthBySender[sender].push(len);
+        lengthBySender['all'].push(len);
+      }
+
+      function calcLengthStats(values: number[]): EmailLengthStats {
+        if (values.length === 0) return { min: 0, max: 0, avg: 0 };
+        const sorted = [...values].sort((a, b) => a - b);
+        const sum = sorted.reduce((s, v) => s + v, 0);
+        return {
+          min: sorted[0],
+          max: sorted[sorted.length - 1],
+          avg: Math.round(sum / sorted.length),
+        };
+      }
+
+      const emailLength = (['johannes', 'franz', 'all'] as const).map(sender => ({
+        sender,
+        stats: calcLengthStats(lengthBySender[sender]),
+      }));
+
+      // --- Reply times ---
+      const replyTimes: number[] = [];
+      for (const [, threadEmails] of threadMap) {
+        if (threadEmails.length < 2) continue;
+        const chronological = [...threadEmails].sort((a, b) => a.date.localeCompare(b.date));
+        for (let i = 1; i < chronological.length; i++) {
+          const diffMs = new Date(chronological[i].date).getTime() - new Date(chronological[i - 1].date).getTime();
+          if (diffMs > 0) replyTimes.push(diffMs);
+        }
+      }
+
+      const REPLY_BUCKETS = ['< 1h', '1–6h', '6–24h', '1–3 Tage', '3–7 Tage', '> 7 Tage'];
+      const replyBucketCounts = [0, 0, 0, 0, 0, 0];
+      const MS_HOUR = 3600000;
+      for (const ms of replyTimes) {
+        const hours = ms / MS_HOUR;
+        if (hours < 1) replyBucketCounts[0]++;
+        else if (hours < 6) replyBucketCounts[1]++;
+        else if (hours < 24) replyBucketCounts[2]++;
+        else if (hours < 72) replyBucketCounts[3]++;
+        else if (hours < 168) replyBucketCounts[4]++;
+        else replyBucketCounts[5]++;
+      }
+
+      const replyTimeDistribution = REPLY_BUCKETS.map((bucket, i) => ({
+        bucket,
+        count: replyBucketCounts[i],
+      }));
+
+      const avgReplyTimeHours = replyTimes.length > 0
+        ? Math.round((replyTimes.reduce((s, v) => s + v, 0) / replyTimes.length / MS_HOUR) * 10) / 10
+        : 0;
+
+      // --- Thread lengths (only real threads with ≥2 emails) ---
+      const threadLengths: number[] = [];
+      for (const [, threadEmails] of threadMap) {
+        if (threadEmails.length >= 2) threadLengths.push(threadEmails.length);
+      }
+
+      const threadLenMap = new Map<number, number>();
+      for (const len of threadLengths) {
+        threadLenMap.set(len, (threadLenMap.get(len) ?? 0) + 1);
+      }
+      const threadLengthDistribution = Array.from(threadLenMap.entries())
+        .sort(([a], [b]) => a - b)
+        .map(([length, count]) => ({ length, count }));
+
+      const avgThreadLength = threadLengths.length > 0
+        ? Math.round((threadLengths.reduce((s, v) => s + v, 0) / threadLengths.length) * 10) / 10
+        : 0;
+
+      let longestThread = { subject: '', count: 0 };
+      for (const [, threadEmails] of threadMap) {
+        if (threadEmails.length > longestThread.count) {
+          longestThread = {
+            subject: threadEmails[0].subject ?? '(kein Betreff)',
+            count: threadEmails.length,
+          };
+        }
+      }
+
+      // --- Top keywords ---
+      const topKeywords = [...kws]
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10)
+        .map(k => ({ keyword: k.keyword, count: k.count }));
+
+      // --- Topic email counts ---
+      const topicEmailCounts: Record<string, number> = {};
+      const subTopicEmailCounts: Record<string, number> = {};
+      for (const e of emails) {
+        for (const id of e.mainTopicIds) {
+          topicEmailCounts[id] = (topicEmailCounts[id] ?? 0) + 1;
+        }
+        for (const id of e.subTopicIds) {
+          subTopicEmailCounts[id] = (subTopicEmailCounts[id] ?? 0) + 1;
+        }
+      }
+
+      return {
+        totalEmails: emails.length,
+        dateRange: { from: fromDate, to: toDate, months },
+        bySender,
+        threadCount: threadLengths.length,
+        topicCount: { main: mainCount, sub: subCount },
+        attachmentStats: { emailCount: emailsWithAttachment, fileCount: totalFiles, bySender: attachmentBySender },
+        longestGapDays,
+        busiestMonth,
+        noSubjectCount,
+        emailsPerMonth,
+        byWeekday: weekdayData,
+        byTimeOfDay: timeData,
+        emailLength,
+        replyTimeDistribution,
+        avgReplyTimeHours,
+        threadLengthDistribution,
+        avgThreadLength,
+        longestThread,
+        topKeywords,
+        attachmentsBySender: attachmentBySender,
+        topicEmailCounts,
+        subTopicEmailCounts,
+      };
+    });
+
     return {
       _enrichedEmails,
       filteredEmails,
       threads,
       selectedEmail,
       filterStats,
+      dashboardStats,
     };
   }),
 
