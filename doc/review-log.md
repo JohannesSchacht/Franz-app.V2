@@ -78,3 +78,52 @@ Der Reviewer identifizierte Punkte in drei Prioritätsstufen:
 
 - **`mail.helpers.ts`:** `matchesTopics()` merged `annotation.extraTopics` in `allSubIds` vor der Filterprüfung.
 - **`mail.store.ts`:** `saveAnnotation()` und `deleteAnnotation()` berechnen den neuen State außerhalb von `patchState()`; `saveAnnotationsToStorage()` mit try/catch.
+
+---
+
+## Review 3 — Dashboard-Implementierung
+
+**Datum:** 2026-03-23
+**Reviewer:** Johannes (Auftraggeber, Human Review)
+**Gegenstand:** Dashboard-Komponente (`dashboard.ts`, `dashboard.html`, `dashboard.scss`), App-Shell
+**Fragestellung:** Visuelle Qualität, Korrektheit der Darstellung, UX-Stimmigkeit
+
+### Ergebnisse des Reviews
+
+#### Mittlere Priorität (P2)
+
+| Punkt | Bewertung |
+|---|---|
+| **Timeline-Labels innerhalb der Balken:** Gesamtsummen wurden auf der untersten Serie berechnet und erschienen im Inneren des gestapelten Balkens statt darüber. | **Behoben.** Label auf die oberste Serie verschoben; Formatter zeigt Gesamtsumme über dem Balken. |
+| **Keywords: Labels zu fett im Dark Mode:** ECharts setzte automatisch `textBorderColor` + `textBorderWidth` für Kontrast, wenn keine explizite Farbe gesetzt war. | **Behoben.** `color: COLOR_LABEL, textBorderWidth: 0` explizit gesetzt. |
+| **Achsenbeschriftungen zu blass:** Kein explizites `color` auf `axisLabel` — ECharts-Default zu hell für beide Modi. | **Behoben.** `axisLabel()`-Hilfsfunktion mit `COLOR_LABEL` eingeführt, auf alle Charts angewendet. |
+| **Legenden-Text zu blass:** `textStyle` ohne `color` in Timeline- und E-Mail-Länge-Legend. | **Behoben.** `color: COLOR_LABEL` in alle `legend.textStyle`-Definitionen ergänzt. |
+| **Theme-Picker: kein Hover-Close, rechts abgeschnitten:** `mat-menu` schließt nur bei Klick, positioniert sich relativ zum Trigger. | **Behoben.** Eigenes Hover-Dropdown mit `position: absolute; right: 0` und `(mouseenter)`/`(mouseleave)` implementiert. |
+| **Anhänge-Legende nicht standardisiert:** Eigene Chip-Darstellung statt ECharts-Legende. | **Behoben.** Auf Standard-ECharts-Legend umgestellt, nach oben positioniert. |
+| **Legenden-Reihenfolge inkonsistent:** Johannes links, Franz rechts — umgekehrt zur Wortmarke. | **Behoben.** Franz links, Johannes rechts in allen Charts und der Absender-Stat-Karte. |
+| **Thread-Definition fehlerhaft:** `threadCount` zählte alle unique `threadId`s inkl. 243 Einzelmails — ergab sinnloses Ø 1,4 Mails/Thread. | **Behoben.** Thread = Gruppe mit ≥2 E-Mails. `threadCount` = 121, Ø 2,3. Stat-Label → „Threads > 1". Spec angepasst. |
+| **Tageszeit-Slots nicht sinnvoll:** Gleichmäßige 6h-Blöcke 0–6/6–12/12–18/18–24 entsprechen nicht dem Tagesrhythmus. | **Behoben.** Neue Slots: Vormittag 06–12, Nachmittag 12–18, Abend 18–22, Nacht 22–06. |
+
+#### Niedrige Priorität (P3)
+
+| Punkt | Bewertung |
+|---|---|
+| **Keywords rechts abgeschnitten:** `grid.right: 30` zu eng für dreistellige Zahlen. | **Behoben.** `right: 50`. |
+| **E-Mail-Länge: fehlende Legende.** | **Behoben.** Legend mit Franz/Johannes/Gesamt ergänzt. |
+| **Neutrale Charts in Blau (Johannes-Farbe):** Antwortzeiten, Thread-Längen und Keywords hatten `COLOR_REPLY` (blau) — suggerierte fälschlich Johannes-Zuordnung. | **Behoben.** `COLOR_NEUTRAL` (grau `#78909c`) für alle Charts ohne Sender-Trennung eingeführt. Farbsemantik jetzt konsistent: Orange = Franz, Blau = Johannes, Grau = gesamt. |
+| **Wortmarke: `<-->` statt Unicode.** | **Behoben.** Ersetzt durch `⇄` (U+21C4). |
+
+#### Nicht übernommen / zurückgestellt
+
+| Punkt | Bewertung |
+|---|---|
+| **D: Charakter-Farben theme-aware machen.** Franz (orange) und Johannes (blau) sehen in allen Themes und in beiden Modi gut aus. | **Zurückgestellt.** Kein realer Mangel. Charakter-Farben behalten ihre semantische Identität unabhängig vom Palette. |
+
+### Übernommene Änderungen
+
+- **`mail.store.ts`:** Thread-Definition (≥2), neue Tageszeit-Slots mit `timeSlotIndex()`-Funktion, `COLOR_NEUTRAL` statt `COLOR_REPLY`.
+- **`dashboard.ts`:** `axisLabel()`-Hilfsfunktion, `labelOnBar()` mit `textBorderWidth: 0`, `COLOR_LABEL` in allen Legenden, `COLOR_NEUTRAL` für neutrale Charts, Legend-Reihenfolge Franz/Johannes, Timeline-Label auf oberste Serie.
+- **`dashboard.html`:** Stat-Label „Threads > 1", Absender-Reihenfolge Franz/Johannes.
+- **`app-shell.html`:** Wortmarke `⇄`, Hover-Dropdown statt `mat-menu`.
+- **`app-shell.scss`:** `.theme-menu-host { position: relative }`, `.theme-panel { position: absolute; right: 0 }`.
+- **`doc/Spezification.md`:** Thread-Definition dokumentiert, Tageszeit-Slots aktualisiert.
